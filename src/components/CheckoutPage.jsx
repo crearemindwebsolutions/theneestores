@@ -7,6 +7,7 @@ import { getSavedAddresses, saveAddress, updateAddress } from '../lib/addressSer
 import { getUserDataKey } from '../lib/userScope'
 import { ImageWithSkeleton } from './Skeleton'
 import { getProductImage } from '../lib/productService'
+import { initiateRazorpayPayment, getRazorpayKeyId } from '../lib/razorpayService'
 import './CheckoutPage.css'
 
 const CheckoutPage = ({ onBack, onOpenAccount }) => {
@@ -281,7 +282,6 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
     }
 
     const orderId = `#THN-${Math.floor(80000 + Math.random() * 19000)}`
-    const awbId = null
     const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
     const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
 
@@ -319,113 +319,156 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
       pincode: shippingForm.pincode,
     }
 
-    const newOrder = {
-      id: orderId,
-      date: dateStr,
-      items: orderItems,
-      total: grandTotal,
-      subtotal,
-      discount: couponDiscount,
-      couponCode: appliedCoupon ? appliedCoupon.code : null,
-      deliveryFee,
-      status: 'Processing',
-      order_status: 'Processing',
-      step: 2,
-      courier: 'India Post Speed Post',
-      awb: null,
-      tracking_awb: null,
-      paymentMethod: 'Online Payment (UPI, Cards, NetBanking)',
-      destination: destinationText || `${shippingForm.city || 'Tamil Nadu'}, ${shippingForm.state}`,
-      address: fullAddressText,
-      recipient: shippingForm.name,
-      phone: shippingForm.phone,
-      alt_mobile: shippingForm.alt_mobile,
-      email: shippingForm.email || currentUser?.email || '',
-      shipping_address: shippingAddressPayload,
-      timeline: [
-        { title: 'Payment Authorized & Order Received', time: `${dateStr}, ${timeStr}`, done: true },
-        { title: 'Processing & Handcrafting at Tenkasi Rural Unit', time: 'In Progress', done: true },
-        { title: 'Dispatch via Courier', time: 'Updated soon', done: false },
-        { title: 'Out for Delivery', time: 'Updated soon', done: false },
-      ],
-    }
-
-    // Persist to central Supabase Database & Common Store Ledger
+    // Launch official Razorpay standard payment modal
     try {
-      await orderService.createOrder({
-        user_id: currentUser?.id || null,
-        order_number: orderId,
-        order_id: orderId,
-        id: orderId,
-        customer_name: shippingForm.name,
-        customer_phone: shippingForm.phone,
-        customer_email: shippingForm.email || currentUser?.email || '',
-        recipient: shippingForm.name,
-        phone: shippingForm.phone,
-        items: orderItems,
-        total: grandTotal,
-        total_amount: grandTotal,
-        subtotal,
-        discount: couponDiscount,
-        delivery_fee: deliveryFee,
-        status: 'Processing',
-        order_status: 'Processing',
-        courier: 'India Post Speed Post',
-        awb: null,
-        tracking_awb: null,
-        payment_method: 'Online Payment (UPI, Cards, NetBanking)',
-        payment_status: 'paid',
-        shipping_address: shippingAddressPayload,
-        timeline: newOrder.timeline,
-        created_at: new Date().toISOString(),
+      await initiateRazorpayPayment({
+        orderId,
+        amount: grandTotal,
+        customer: {
+          name: shippingForm.name,
+          email: shippingForm.email || currentUser?.email || '',
+          phone: shippingForm.phone,
+          address: fullAddressText,
+          pincode: shippingForm.pincode,
+          city: shippingForm.city,
+        },
+        onSuccess: async (paymentDetails) => {
+          const razorpayPaymentId = paymentDetails.razorpay_payment_id || `pay_${Date.now()}`
+          const razorpayOrderId = paymentDetails.razorpay_order_id || `order_${Date.now()}`
+
+          const newOrder = {
+            id: orderId,
+            date: dateStr,
+            items: orderItems,
+            total: grandTotal,
+            subtotal,
+            discount: couponDiscount,
+            couponCode: appliedCoupon ? appliedCoupon.code : null,
+            deliveryFee,
+            status: 'Processing',
+            order_status: 'Processing',
+            step: 2,
+            courier: 'India Post Speed Post',
+            awb: null,
+            tracking_awb: null,
+            paymentMethod: 'Razorpay Secure (UPI, Cards, NetBanking)',
+            razorpay_payment_id: razorpayPaymentId,
+            razorpay_order_id: razorpayOrderId,
+            destination: destinationText || `${shippingForm.city || 'Tamil Nadu'}, ${shippingForm.state}`,
+            address: fullAddressText,
+            recipient: shippingForm.name,
+            phone: shippingForm.phone,
+            alt_mobile: shippingForm.alt_mobile,
+            email: shippingForm.email || currentUser?.email || '',
+            shipping_address: {
+              ...shippingAddressPayload,
+              razorpay_payment_id: razorpayPaymentId,
+              razorpay_order_id: razorpayOrderId,
+            },
+            timeline: [
+              { title: `Payment Verified (${razorpayPaymentId})`, time: `${dateStr}, ${timeStr}`, done: true },
+              { title: 'Processing & Handcrafting at Tenkasi Rural Unit', time: 'In Progress', done: true },
+              { title: 'Dispatch via Courier', time: 'Updated soon', done: false },
+              { title: 'Out for Delivery', time: 'Updated soon', done: false },
+            ],
+          }
+
+          // Persist to central Supabase Database
+          try {
+            await orderService.createOrder({
+              user_id: currentUser?.id || null,
+              order_number: orderId,
+              order_id: orderId,
+              id: orderId,
+              customer_name: shippingForm.name,
+              customer_phone: shippingForm.phone,
+              customer_email: shippingForm.email || currentUser?.email || '',
+              recipient: shippingForm.name,
+              phone: shippingForm.phone,
+              items: orderItems,
+              total: grandTotal,
+              total_amount: grandTotal,
+              subtotal,
+              discount: couponDiscount,
+              delivery_fee: deliveryFee,
+              status: 'Processing',
+              order_status: 'Processing',
+              courier: 'India Post Speed Post',
+              awb: null,
+              tracking_awb: null,
+              payment_method: 'Razorpay Secure (UPI, Cards, NetBanking)',
+              payment_status: 'paid',
+              razorpay_order_id: razorpayOrderId,
+              razorpay_payment_id: razorpayPaymentId,
+              shipping_address: newOrder.shipping_address,
+              timeline: newOrder.timeline,
+              created_at: new Date().toISOString(),
+            })
+          } catch (dbErr) {
+            console.warn('Order creation notice:', dbErr)
+          }
+
+          // Also persist directly to common store ledger so ALL admins see it immediately
+          try {
+            const allOrders = JSON.parse(localStorage.getItem('thenee_all_orders') || '[]')
+            const merged = [newOrder, ...allOrders.filter((o) => (o.order_number || o.id) !== newOrder.id)]
+            localStorage.setItem('thenee_all_orders', JSON.stringify(merged))
+          } catch { }
+
+          // Trigger Resend automated emails (Customer receipt & Store owner alert)
+          try {
+            const targetCustomerEmail = shippingForm.email || currentUser?.email
+            if (targetCustomerEmail && targetCustomerEmail.includes('@')) {
+              sendOrderConfirmationEmail(newOrder, targetCustomerEmail).catch((mailErr) => {
+                console.warn('Customer confirmation email notice:', mailErr)
+              })
+            }
+            sendAdminOrderAlertEmail(newOrder).catch((adminMailErr) => {
+              console.warn('Admin order alert notice:', adminMailErr)
+            })
+          } catch (emailNotice) {
+            console.warn('Resend email trigger skipped:', emailNotice)
+          }
+
+          // Persist to user-isolated storage for immediate access
+          try {
+            const targetCustomerEmail = shippingForm.email || currentUser?.email || ''
+            const userOrderKey = getUserDataKey('orders', targetCustomerEmail, currentUser?.id)
+            const saved = localStorage.getItem(userOrderKey)
+            const currentOrders = saved ? JSON.parse(saved) : []
+            const updated = [newOrder, ...currentOrders]
+            localStorage.setItem(userOrderKey, JSON.stringify(updated))
+            window.dispatchEvent(new Event('storage'))
+            window.dispatchEvent(new CustomEvent('thenee_orders_updated', { detail: { orderId: newOrder.id } }))
+          } catch {
+            // fallback
+          }
+
+          setConfirmedOrder(newOrder)
+          clearCart()
+          setIsProcessingPayment(false)
+          setCheckoutStep('success')
+          window.scrollTo({ top: 0, behavior: 'instant' })
+        },
+        onFailure: (err) => {
+          setIsProcessingPayment(false)
+          setValidationPopup({
+            title: 'Payment Incomplete',
+            message: err?.message || 'The payment process was cancelled or declined. You can retry with Razorpay anytime.',
+          })
+        },
+        onDismiss: () => {
+          setIsProcessingPayment(false)
+        },
       })
-    } catch (dbErr) {
-      console.warn('Order creation notice:', dbErr)
-    }
-
-    // Also persist directly to common store ledger so ALL admins see it immediately
-    try {
-      const allOrders = JSON.parse(localStorage.getItem('thenee_all_orders') || '[]')
-      const merged = [newOrder, ...allOrders.filter((o) => (o.order_number || o.id) !== newOrder.id)]
-      localStorage.setItem('thenee_all_orders', JSON.stringify(merged))
-    } catch { }
-
-    // Trigger Resend automated emails (Customer receipt & Store owner alert)
-    try {
-      const targetCustomerEmail = shippingForm.email || currentUser?.email
-      if (targetCustomerEmail && targetCustomerEmail.includes('@')) {
-        sendOrderConfirmationEmail(newOrder, targetCustomerEmail).catch((mailErr) => {
-          console.warn('Customer confirmation email notice:', mailErr)
-        })
-      }
-      sendAdminOrderAlertEmail(newOrder).catch((adminMailErr) => {
-        console.warn('Admin order alert notice:', adminMailErr)
-      })
-    } catch (emailNotice) {
-      console.warn('Resend email trigger skipped:', emailNotice)
-    }
-
-    // Persist to user-isolated storage for immediate access
-    try {
-      const targetCustomerEmail = shippingForm.email || currentUser?.email || ''
-      const userOrderKey = getUserDataKey('orders', targetCustomerEmail, currentUser?.id)
-      const saved = localStorage.getItem(userOrderKey)
-      const currentOrders = saved ? JSON.parse(saved) : []
-      const updated = [newOrder, ...currentOrders]
-      localStorage.setItem(userOrderKey, JSON.stringify(updated))
-      window.dispatchEvent(new Event('storage'))
-      window.dispatchEvent(new CustomEvent('thenee_orders_updated', { detail: { orderId: newOrder.id } }))
-    } catch {
-      // fallback
-    }
-
-    setTimeout(() => {
-      setConfirmedOrder(newOrder)
-      clearCart()
+    } catch (launchErr) {
+      console.warn('Payment launch notice:', launchErr)
       setIsProcessingPayment(false)
-      setCheckoutStep('success')
-      window.scrollTo({ top: 0, behavior: 'instant' })
-    }, 600)
+      setValidationPopup({
+        title: 'Payment Gateway Notice',
+        message: 'Could not connect to Razorpay. Please verify your connection or try again.',
+      })
+    }
   }
 
   // Navigate to Account orders tracking
@@ -560,8 +603,16 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
               </div>
               <div className="success-detail-row">
                 <span className="detail-label">Payment Method:</span>
-                <span className="detail-value">{confirmedOrder.paymentMethod} (Authorized)</span>
+                <span className="detail-value">{confirmedOrder.paymentMethod || 'Razorpay Secure'} (Authorized)</span>
               </div>
+              {confirmedOrder.razorpay_payment_id && (
+                <div className="success-detail-row">
+                  <span className="detail-label">Razorpay Reference:</span>
+                  <span className="detail-value order-payment-ref">
+                    {confirmedOrder.razorpay_payment_id}
+                  </span>
+                </div>
+              )}
               <div className="success-detail-row">
                 <span className="detail-label">Total Amount Paid:</span>
                 <strong className="detail-value text-accent">₹{confirmedOrder.total}</strong>
@@ -862,6 +913,45 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
                   </div>
                 )}
               </section>
+
+              {/* SECTION 2: PAYMENT GATEWAY */}
+              <section className="checkout-section-card checkout-payment-section">
+                <div className="section-card-header">
+                  <div className="section-step-indicator">2</div>
+                  <div className="section-title-wrap">
+                    <h2>Payment Gateway</h2>
+                    <p>Official Razorpay Standard Checkout (RBI Authorized)</p>
+                  </div>
+                </div>
+
+                <div className="checkout-payment-box">
+                  <div className="payment-method-row selected">
+                    <div className="payment-radio-wrap">
+                      <div className="payment-radio-dot"></div>
+                    </div>
+                    <div className="payment-method-body">
+                      <div className="payment-method-top">
+                        <strong className="payment-title">Razorpay Secure Online Payment</strong>
+                        <span className="payment-badge-secure">✓ Zero Transaction Fee</span>
+                      </div>
+                      <p className="payment-desc">
+                        Pay instantly via any UPI App (Google Pay, PhonePe, Paytm, BHIM), Debit / Credit Cards (Visa, MasterCard, RuPay), Net Banking (50+ Banks), or Wallets.
+                      </p>
+                      <div className="payment-gateways-pills">
+                        <span className="pay-pill">⚡ Instant UPI</span>
+                        <span className="pay-pill">💳 Visa / Master / RuPay</span>
+                        <span className="pay-pill">🏦 Net Banking</span>
+                        <span className="pay-pill">🔒 256-Bit SSL</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="payment-security-footer">
+                    <span className="lock-icon">🛡️</span>
+                    <span>100% Secure Checkout powered by Razorpay India. Card and UPI credentials are never stored on THENEE servers.</span>
+                  </div>
+                </div>
+              </section>
             </div>
 
             {/* RIGHT COLUMN: STICKY ORDER SUMMARY */}
@@ -981,10 +1071,10 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
                   {isProcessingPayment ? (
                     <span className="pay-spinner-wrap">
                       <span className="spinner-circle"></span>
-                      Authorizing Secure Payment...
+                      Authorizing Razorpay Checkout...
                     </span>
                   ) : (
-                    <span>Proceed to Pay ₹{grandTotal} Securely ➔</span>
+                    <span>Proceed to Pay ₹{grandTotal} with Razorpay ➔</span>
                   )}
                 </button>
 

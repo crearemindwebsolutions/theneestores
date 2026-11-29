@@ -366,6 +366,8 @@ export const orderService = {
     if (payload.delivery_date && !shipping.delivery_date) shipping.delivery_date = payload.delivery_date
     if (payload.tracking_url && !shipping.tracking_url) shipping.tracking_url = payload.tracking_url
     if (payload.timeline && !shipping.timeline) shipping.timeline = payload.timeline
+    if (payload.razorpay_order_id) shipping.razorpay_order_id = payload.razorpay_order_id
+    if (payload.razorpay_payment_id) shipping.razorpay_payment_id = payload.razorpay_payment_id
 
     // Clean payload for Supabase database (only columns that exist in the DB table)
     const dbPayload = {
@@ -385,11 +387,15 @@ export const orderService = {
       order_status: payload.order_status || payload.status || 'Processing',
       tracking_awb: payload.tracking_awb || payload.awb || null,
       courier: payload.courier || payload.courier_partner || 'India Post Speed Post',
+      razorpay_order_id: payload.razorpay_order_id || null,
+      razorpay_payment_id: payload.razorpay_payment_id || null,
     }
 
     // Complete in-memory/local order representation (includes client numeric user id)
     const fullOrder = {
       ...dbPayload,
+      razorpay_order_id: payload.razorpay_order_id || '',
+      razorpay_payment_id: payload.razorpay_payment_id || '',
       user_id_number: getNumericUserId(payload.user_id_number || payload.user_id || payload.customer_phone || payload.customer_email || 'patron'),
       created_at: payload.created_at || new Date().toISOString(),
       timeline: payload.timeline || shipping.timeline || [],
@@ -434,6 +440,16 @@ export const orderService = {
         }
         if (error) {
           console.warn('Supabase order insert warning:', error)
+          // Fallback retry without top-level razorpay columns if remote table doesn't have them yet
+          if (error.message && (error.message.includes('razorpay') || error.code === 'PGRST204')) {
+            const fallbackDbPayload = { ...dbPayload }
+            delete fallbackDbPayload.razorpay_order_id
+            delete fallbackDbPayload.razorpay_payment_id
+            const retryRes = await supabase.from('orders').insert([fallbackDbPayload]).select().maybeSingle()
+            if (!retryRes.error && retryRes.data) {
+              return { data: { ...fullOrder, ...retryRes.data }, error: null }
+            }
+          }
         }
       } catch (sbErr) {
         console.warn('Supabase order insert error:', sbErr)

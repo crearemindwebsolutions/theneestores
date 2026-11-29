@@ -1633,3 +1633,135 @@
 .checkout-validation-btn:active {
   transform: translateY(0);
 }
+
+/* ==============================================================================
+   RAZORPAY PAYMENT GATEWAY STYLES
+   ============================================================================== */
+.checkout-payment-section {
+  margin-top: 20px;
+}
+
+.checkout-payment-box {
+  background: #FFFFFF;
+  border-radius: 12px;
+  border: 1px solid #E1EBE4;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(27, 53, 36, 0.04);
+}
+
+.payment-method-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  background: #FBFDFB;
+  border-bottom: 1px solid #E8F0EA;
+  transition: all 0.2s ease;
+}
+
+.payment-method-row.selected {
+  background: #F4F8F5;
+  border-left: 3px solid #274C37;
+}
+
+.payment-radio-wrap {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #274C37;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  flex-shrink: 0;
+  background: #FFFFFF;
+}
+
+.payment-radio-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #274C37;
+}
+
+.payment-method-body {
+  flex: 1;
+}
+
+.payment-method-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.payment-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #173826;
+}
+
+.payment-badge-secure {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #1F6B38;
+  background: #E8F5EC;
+  border: 1px solid #BFE3CB;
+  padding: 3px 9px;
+  border-radius: 12px;
+  letter-spacing: 0.02em;
+}
+
+.payment-desc {
+  font-size: 0.85rem;
+  color: #556B5D;
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+
+.payment-gateways-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pay-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #274C37;
+  background: #FFFFFF;
+  border: 1px solid #CFE0D5;
+  padding: 4px 10px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.payment-security-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: #FAF8F5;
+  font-size: 0.78rem;
+  color: #6C7A70;
+  line-height: 1.4;
+}
+
+.payment-security-footer .lock-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.order-payment-ref {
+  font-family: monospace;
+  font-weight: 700;
+  color: #1B3524;
+  background: #EBF3EE;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+}

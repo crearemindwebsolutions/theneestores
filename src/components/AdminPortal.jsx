@@ -11,6 +11,7 @@ import {
 } from '../lib/orderExportHelper'
 import { analyticsService } from '../lib/analyticsService'
 import { useCart } from '../context/CartContext'
+import { getRazorpayKeyId, saveRazorpayKeyId } from '../lib/razorpayService'
 import './PagesShared.css'
 import './AdminPortal.css'
 
@@ -366,6 +367,7 @@ const AdminPortal = ({ onBack }) => {
   const [siteContent, setSiteContent] = useState(() => cmsService.getSiteContent())
   const [reviews, setReviews] = useState(() => cmsService.getReviews())
   const [storeSettings, setStoreSettings] = useState(() => cmsService.getStoreSettings())
+  const [razorpayKeyInput, setRazorpayKeyInput] = useState(() => getRazorpayKeyId())
   const [customers, setCustomers] = useState([])
   const [isLoading, setIsLoading] = useState(false)
   const [toastMsg, setToastMsg] = useState('')
@@ -3985,6 +3987,65 @@ const AdminPortal = ({ onBack }) => {
                         View & Manage Admin Roles in Customer Base ➔
                       </button>
                     </div>
+                  </div>
+
+                  {/* Razorpay Payment Gateway Integration Box */}
+                  <div className="settings-form-box" style={{ marginTop: '24px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                      <h3 style={{ margin: 0 }}>Razorpay Payment Gateway Integration</h3>
+                      <span style={{
+                        fontSize: '0.75rem',
+                        fontWeight: 700,
+                        padding: '4px 10px',
+                        borderRadius: '12px',
+                        background: razorpayKeyInput && !razorpayKeyInput.includes('placeholder') ? '#E8F5EC' : '#FFF7ED',
+                        color: razorpayKeyInput && !razorpayKeyInput.includes('placeholder') ? '#1B6A34' : '#C2410C',
+                        border: '1px solid currentColor',
+                      }}>
+                        {razorpayKeyInput && razorpayKeyInput.startsWith('rzp_live') ? '● Live Production Gateway' : razorpayKeyInput && razorpayKeyInput.startsWith('rzp_test') ? '● Test Mode Gateway' : '● Configured'}
+                      </span>
+                    </div>
+
+                    <p className="cms-hint">
+                      Razorpay powers official online checkout for UPI (GPay, PhonePe, Paytm, BHIM), Credit/Debit Cards, NetBanking, and Wallets. Orders will be verified and captured directly into your merchant account.
+                    </p>
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        saveRazorpayKeyId(razorpayKeyInput)
+                        showToast('Razorpay Gateway Key ID updated successfully!')
+                      }}
+                      style={{ marginTop: '16px' }}
+                    >
+                      <div className="admin-input-group">
+                        <label>Razorpay Key ID (Client-facing Public Key)</label>
+                        <input
+                          type="text"
+                          value={razorpayKeyInput}
+                          onChange={(e) => setRazorpayKeyInput(e.target.value.trim())}
+                          placeholder="rzp_live_... or rzp_test_..."
+                          required
+                          style={{ fontFamily: 'monospace' }}
+                        />
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '14px', flexWrap: 'wrap' }}>
+                        <button type="submit" className="admin-action-btn primary">
+                          <Icons.save />
+                          <span>Save Razorpay Key</span>
+                        </button>
+                        <a
+                          href="https://dashboard.razorpay.com/app/keys"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="admin-action-btn secondary"
+                          style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                        >
+                          <span>Get API Keys from Razorpay Dashboard ↗</span>
+                        </a>
+                      </div>
+                    </form>
                   </div>
                 </div>
               </section>
