@@ -1,6 +1,6 @@
 // =============================================================================
 // THENEE E-COMMERCE - RAZORPAY PAYMENT GATEWAY SERVICE
-// Official integration for UPI, Cards, NetBanking, and Wallets
+// Official integration for UPI, Cards, and NetBanking
 // =============================================================================
 
 export const DEFAULT_RAZORPAY_KEY_ID = 'rzp_test_U5wSSztjcKOEW0'
@@ -95,6 +95,16 @@ export async function createRazorpayOrder({ amount, receipt, notes = {} }) {
           currency: data.currency || 'INR',
           keyId: data.key_id || data.keyId || getRazorpayKeyId(),
         }
+      }
+    } else {
+      const errData = await res.json().catch(() => ({}))
+      if (res.status === 401) {
+        return {
+          error: 'Razorpay Authentication Failed: The API Key ID or Secret was rejected by Razorpay (HTTP 401). Please check that your Key ID and Secret are active in Razorpay Dashboard -> Account & Settings -> API Keys.',
+        }
+      }
+      if (errData?.error) {
+        return { error: errData.error }
       }
     }
   } catch (err) {
@@ -233,6 +243,13 @@ export async function initiateRazorpayPayment({
     })
   } catch (err) {
     console.warn('Order preparation notice:', err)
+  }
+
+  if (serverOrder?.error) {
+    if (onFailure) {
+      onFailure(new Error(serverOrder.error))
+    }
+    return false
   }
 
   const activeOrderId = serverOrder?.orderId || serverOrder?.order_id || undefined

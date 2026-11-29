@@ -935,7 +935,7 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
                         <span className="payment-badge-secure">✓ Zero Transaction Fee</span>
                       </div>
                       <p className="payment-desc">
-                        Pay instantly via any UPI App (Google Pay, PhonePe, Paytm, BHIM), Debit / Credit Cards (Visa, MasterCard, RuPay), Net Banking (50+ Banks), or Wallets.
+                        Pay instantly via any UPI App (Google Pay, PhonePe, Paytm, BHIM), Debit / Credit Cards (Visa, MasterCard, RuPay), or Net Banking (50+ Banks).
                       </p>
                       <div className="payment-gateways-pills">
                         <span className="pay-pill">⚡ Instant UPI</span>

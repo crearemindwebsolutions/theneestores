@@ -4007,7 +4007,7 @@ const AdminPortal = ({ onBack }) => {
                     </div>
 
                     <p className="cms-hint">
-                      Razorpay powers official online checkout for UPI (GPay, PhonePe, Paytm, BHIM), Credit/Debit Cards, NetBanking, and Wallets. Orders will be verified and captured directly into your merchant account.
+                      Razorpay powers official online checkout for UPI (GPay, PhonePe, Paytm, BHIM), Credit/Debit Cards, and NetBanking. Orders will be verified and captured directly into your merchant account.
                     </p>
 
                     <form
