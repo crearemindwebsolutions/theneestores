@@ -3,7 +3,7 @@
 // Official integration for UPI, Cards, and NetBanking
 // =============================================================================
 
-export const DEFAULT_RAZORPAY_KEY_ID = 'rzp_test_U5wSSztjcKOEW0'
+export const DEFAULT_RAZORPAY_KEY_ID = 'rzp_live_U64Fojn3RaNoRp'
 
 // Injects official Razorpay Checkout SDK script dynamically if not preloaded
 export function loadRazorpayScript() {
