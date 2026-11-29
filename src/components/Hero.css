@@ -66,13 +66,13 @@
 
 .hero-brand-name {
   display: block;
-  font-family: var(--font-serif, 'Playfair Display', serif);
-  font-style: italic;
-  font-weight: 500;
+  font-family: 'Noto Serif Tamil', 'Noto Sans Tamil', var(--font-serif, 'Playfair Display', serif);
+  font-style: normal;
+  font-weight: 600;
   font-size: 3.6rem;
   color: #2C4837;
-  line-height: 1.08;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
   margin-bottom: 2px;
 }
 

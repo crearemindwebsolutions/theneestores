@@ -99,7 +99,7 @@ const Hero = ({ onOpenAccount }) => {
         <div className="hero-body">
           <div className="hero-text">
             <div className="hero-title-group">
-              <span className="hero-brand-name">THENEE</span>
+              <span className="hero-brand-name" lang="ta">தேனீ</span>
               <h1 className="hero-product-heading">{current.name}</h1>
             </div>
 
