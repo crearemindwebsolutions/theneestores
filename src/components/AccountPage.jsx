@@ -25,7 +25,7 @@ const TAB_TITLES = {
 }
 
 const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
-  const { totalCount, openCart, addToCart, currentUser, isLoggedIn, logoutUser, authLoading } = useCart()
+  const { totalCount, openCart, addToCart, currentUser, isLoggedIn, logoutUser, authLoading, storeSettings } = useCart()
 
   // Track active sub-view ('hub' = main profile options view, or specific subpage)
   const [activeTab, setActiveTab] = useState(() => {
@@ -1297,7 +1297,7 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
                     <span>Organic & Zero Chemicals</span>
                   </div>
                   <div className="wellness-metric-card">
-                    <strong>22425278000320</strong>
+                    <strong>{storeSettings?.fssai || brandInfo.fssai || '22425278000320'}</strong>
                     <span>FSSAI License Certified</span>
                   </div>
                 </div>

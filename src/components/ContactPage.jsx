@@ -4,6 +4,7 @@ import OfferMarquee from './OfferMarquee'
 import { brandInfo } from '../data/products'
 import { inquiryService, supabase, profileService } from '../lib/supabase'
 import { sendInquiryEmails } from '../lib/emailService'
+import useStoreSettings from '../lib/useStoreSettings'
 import './PagesShared.css'
 import './ContactPage.css'
 
@@ -60,10 +61,10 @@ const INQUIRY_TYPES = [
   },
 ]
 
-const FAQS = [
+const getFaqs = (whatsappPhone, unitAddress) => [
   {
     q: 'Where are THENEE products handcrafted and shipped from?',
-    a: 'Every single jar and pouch is handcrafted and packed directly at our village processing unit in Manthiyoor, Kadayam, Tenkasi District (Western Ghats foothills). We dispatch fresh batches daily across India via India Post Speed Post and BlueDart Express.',
+    a: `Every single jar and pouch is handcrafted and packed directly at our village processing unit at ${unitAddress}. We dispatch fresh batches daily across India via India Post Speed Post and BlueDart Express.`,
   },
   {
     q: 'How long does delivery take across India?',
@@ -75,7 +76,7 @@ const FAQS = [
   },
   {
     q: 'Can clinics, doctors, and organic stores place wholesale bulk orders?',
-    a: 'Yes! We actively supply fresh bulk batches of Thenee Herbal Tea, Pure Moringa Powder, and Traditional Food Podis to organic health centers, Ayurvedic wellness clinics, and corporate gift curators. You can use the form on this page or chat directly on WhatsApp at +91 75502 48005.',
+    a: `Yes! We actively supply fresh bulk batches of Thenee Herbal Tea, Pure Moringa Powder, and Traditional Food Podis to organic health centers, Ayurvedic wellness clinics, and corporate gift curators. You can use the form on this page or chat directly on WhatsApp at ${whatsappPhone}.`,
   },
   {
     q: 'What is the shelf life and recommended storage?',
@@ -94,6 +95,15 @@ const ContactPage = ({ onOpenAccount }) => {
   const [openFaq, setOpenFaq] = useState(0)
   const [toastMsg, setToastMsg] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const storeSettings = useStoreSettings()
+
+  const fssai = storeSettings?.fssai || brandInfo.fssai || '22425278000320'
+  const phone = storeSettings?.phone || brandInfo.phones?.[0] || '+91 75502 48005'
+  const cleanPhone = phone.replace(/\s+/g, '')
+  const whatsapp = storeSettings?.whatsapp || storeSettings?.phone || brandInfo.whatsapp || '+917550248005'
+  const cleanWa = whatsapp.replace(/\D/g, '')
+  const email = storeSettings?.email || brandInfo.email || 'rootsenterprises2025@gmail.com'
+  const address = storeSettings?.address || brandInfo.address || 'Manthiyoor, Kadayam, Tenkasi District, Tamil Nadu'
 
   const activeType = INQUIRY_TYPES.find((t) => t.id === form.type) || INQUIRY_TYPES[0]
   const otherTypes = INQUIRY_TYPES.filter((t) => t.id !== activeType.id)
@@ -364,13 +374,13 @@ const ContactPage = ({ onOpenAccount }) => {
             <span className="heritage-kicker">KADAYAM VILLAGE UNIT</span>
             <h3>Pure Western Ghats Botanicals</h3>
             <p>
-              Handcrafted with devotion by rural women SHG artisans in Manthiyoor, Kadayam, Tenkasi District.
+              Handcrafted with devotion by rural women SHG artisans at {address}.
               We shade-dry fresh mountain botanicals at natural room temperatures and stone-mill them with zero artificial additives.
             </p>
             <div className="heritage-bullets">
               <div className="heritage-bullet-item">
                 <span className="bullet-check">✓</span>
-                <span>FSSAI Certified Unit (Lic: {brandInfo.fssai})</span>
+                <span>FSSAI Certified Unit (Lic: {fssai})</span>
               </div>
               <div className="heritage-bullet-item">
                 <span className="bullet-check">✓</span>
@@ -388,7 +398,7 @@ const ContactPage = ({ onOpenAccount }) => {
             <h3>Need Instant Assistance?</h3>
             <p>You can also reach our Kadayam support desk directly via WhatsApp or phone:</p>
             <div className="direct-channels-list">
-              <a href="https://wa.me/917550248005" target="_blank" rel="noopener noreferrer" className="channel-pill">
+              <a href={`https://wa.me/${cleanWa}`} target="_blank" rel="noopener noreferrer" className="channel-pill">
                 <span className="channel-icon">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="#25D366">
                     <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.41a8.19 8.19 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.01-1.24-.74-.66-1.24-1.48-1.39-1.73-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.49-.4-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.78 2.72 4.31 3.81.6.26 1.07.42 1.44.54.61.19 1.16.16 1.6.1.49-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.17-.48-.3" />
@@ -396,10 +406,10 @@ const ContactPage = ({ onOpenAccount }) => {
                 </span>
                 <div>
                   <strong>WhatsApp Chat Support</strong>
-                  <span>+91 75502 48005 (Immediate Reply)</span>
+                  <span>{whatsapp} (Immediate Reply)</span>
                 </div>
               </a>
-              <a href="tel:+917550248005" className="channel-pill">
+              <a href={`tel:${cleanPhone}`} className="channel-pill">
                 <span className="channel-icon">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#123223" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
@@ -407,10 +417,10 @@ const ContactPage = ({ onOpenAccount }) => {
                 </span>
                 <div>
                   <strong>Direct Calling Desk</strong>
-                  <span>+91 75502 48005 (10 AM - 7 PM)</span>
+                  <span>{phone} (10 AM - 7 PM)</span>
                 </div>
               </a>
-              <a href="mailto:crearemindwebsolutions@gmail.com" className="channel-pill">
+              <a href={`mailto:${email}`} className="channel-pill">
                 <span className="channel-icon">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#123223" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
@@ -419,7 +429,7 @@ const ContactPage = ({ onOpenAccount }) => {
                 </span>
                 <div>
                   <strong>Official Email Desk</strong>
-                  <span>crearemindwebsolutions@gmail.com</span>
+                  <span>{email}</span>
                 </div>
               </a>
             </div>
@@ -435,7 +445,7 @@ const ContactPage = ({ onOpenAccount }) => {
           </div>
 
           <div className="faq-cards-stack">
-            {FAQS.map((faq, idx) => (
+            {getFaqs(whatsapp, address).map((faq, idx) => (
               <div
                 key={idx}
                 className={`faq-theme-card ${openFaq === idx ? 'is-open' : ''}`}

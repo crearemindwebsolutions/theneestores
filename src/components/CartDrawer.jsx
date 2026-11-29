@@ -177,7 +177,7 @@ const CartDrawer = () => {
             >
               Explore Products
             </button>
-            <span className="cart-empty-perk">✨ Free shipping on orders above ₹499</span>
+            <span className="cart-empty-perk">✨ Free shipping on orders above ₹{freeShippingThreshold}</span>
           </div>
         ) : (
           <>
@@ -338,7 +338,7 @@ const CartDrawer = () => {
                 <div className="cart-summary-row">
                   <span>Delivery</span>
                   <span className={deliveryFee === 0 ? 'cart-free-tag' : ''}>
-                    {deliveryFee === 0 ? 'FREE' : '₹40'}
+                    {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}
                   </span>
                 </div>
                 <div className="cart-summary-total">

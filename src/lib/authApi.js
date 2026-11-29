@@ -1,5 +1,6 @@
 import { authService, isSupabaseConfigured, supabase } from './supabase'
 import { getNumericUserId, attachNumericUserId } from './userIdHelper'
+import { brandInfo } from '../data/products'
 
 const RESEND_KEY = import.meta.env.VITE_RESEND_API_KEY || import.meta.env.RESEND_API_KEY || ''
 const STORAGE_KEY_USERS = 'thenee_registered_users'
@@ -507,7 +508,7 @@ async function fallbackDirectOtpDispatch({ email, name, purpose }) {
       body: JSON.stringify({
         from: 'THENEE Support <support@theneestores.com>',
         to: [email],
-        reply_to: 'rootsenterprises2025@gmail.com',
+        reply_to: brandInfo.email || 'rootsenterprises2025@gmail.com',
         subject,
         headers: {
           'X-Entity-Ref-ID': String(Date.now()),
@@ -563,13 +564,13 @@ async function fallbackDirectOtpDispatch({ email, name, purpose }) {
 
                 <div style="border-top: 1px solid #E4ECE3; padding-top: 14px; text-align: center; font-size: 11px; color: #8A9A8C;">
                   The Roots Enterprises • Kadayam, Tenkasi District, Tamil Nadu<br />
-                  Direct Support: <a href="mailto:rootsenterprises2025@gmail.com" style="color: #274C37; text-decoration: none; font-weight: 600;">rootsenterprises2025@gmail.com</a>
+                  Direct Support: <a href="mailto:${brandInfo.email || 'rootsenterprises2025@gmail.com'}" style="color: #274C37; text-decoration: none; font-weight: 600;">${brandInfo.email || 'rootsenterprises2025@gmail.com'}</a>
                 </div>
               </div>
             </body>
           </html>
         `,
-        text: `Your verification code is: ${otp}\n\nUse code ${otp} to complete your verification with THENEE. This code is valid for 10 minutes.\n\nTHENEE Support\nrootsenterprises2025@gmail.com`,
+        text: `Your verification code is: ${otp}\n\nUse code ${otp} to complete your verification with THENEE. This code is valid for 10 minutes.\n\nTHENEE Support\n${brandInfo.email || 'rootsenterprises2025@gmail.com'}`,
       }),
     })
   } catch (err) {

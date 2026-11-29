@@ -2,9 +2,19 @@ import { useEffect } from 'react'
 import Navbar from './Navbar'
 import OfferMarquee from './OfferMarquee'
 import { brandInfo } from '../data/products'
+import useStoreSettings from '../lib/useStoreSettings'
 import './LegalPages.css'
 
 const PrivacyPolicyPage = ({ onOpenAccount }) => {
+  const storeSettings = useStoreSettings()
+  const fssai = storeSettings?.fssai || brandInfo.fssai || '22425278000320'
+  const address = storeSettings?.address || brandInfo.address || 'Manthiyoor, Kadayam, Tenkasi District, Tamil Nadu - 627415, India.'
+  const phone = storeSettings?.phone || brandInfo.phone || '+91 75502 48005'
+  const cleanPhone = phone.replace(/\s+/g, '')
+  const email = storeSettings?.email || brandInfo.email || 'rootsenterprises2025@gmail.com'
+  const whatsapp = storeSettings?.whatsapp || storeSettings?.phone || brandInfo.whatsapp || '+917550248005'
+  const cleanWa = whatsapp.replace(/\D/g, '')
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [])
@@ -145,7 +155,7 @@ const PrivacyPolicyPage = ({ onOpenAccount }) => {
             <ul className="legal-list">
               <li><strong>Order Processing & Fulfillment:</strong> Handcrafting your fresh herbal batches at our Tenkasi unit, printing official GST-compliant tax invoices, and generating consignment labels.</li>
               <li><strong>Live Delivery Tracking:</strong> Transmitting consignments to India Post Speed Post, BlueDart Express, or Shadowfax, and providing you with live Air Waybill (AWB) tracking numbers.</li>
-              <li><strong>Customer Support:</strong> Assisting you via WhatsApp (+91 75502 48005) or email regarding order modifications, address corrections, delivery inquiries, or botanical usage guidance.</li>
+              <li><strong>Customer Support:</strong> Assisting you via WhatsApp ({phone}) or email regarding order modifications, address corrections, delivery inquiries, or botanical usage guidance.</li>
               <li><strong>Cashback & Promotions:</strong> Calculating authentic patron cashback rewards and sending occasional seasonal harvest notices (you may opt out at any time).</li>
             </ul>
           </section>
@@ -233,11 +243,11 @@ const PrivacyPolicyPage = ({ onOpenAccount }) => {
             <div className="legal-contact-card">
               <h4>THENEE Roots of Nature - Patron Care & Grievance Desk</h4>
               <p><strong>Producer & Brand:</strong> THENEE (Tenkasi Rural Women Artisans Initiative)</p>
-              <p><strong>FSSAI Registration:</strong> {brandInfo.fssai || '22425278000320'}</p>
-              <p><strong>Village Unit Address:</strong> Manthiyoor, Kadayam, Tenkasi District, Tamil Nadu - 627415, India.</p>
-              <p><strong>Customer Helpline:</strong> <a href="tel:+917550248005">+91 75502 48005</a> (Mon - Sat, 10:00 AM to 7:00 PM IST)</p>
-              <p><strong>Official Email:</strong> <a href="mailto:crearemindwebsolutions@gmail.com">crearemindwebsolutions@gmail.com</a></p>
-              <p><strong>WhatsApp Support:</strong> <a href="https://wa.me/917550248005" target="_blank" rel="noopener noreferrer">+91 75502 48005</a></p>
+              <p><strong>FSSAI Registration:</strong> {fssai}</p>
+              <p><strong>Village Unit Address:</strong> {address}</p>
+              <p><strong>Customer Helpline:</strong> <a href={`tel:${cleanPhone}`}>{phone}</a> (Mon - Sat, 10:00 AM to 7:00 PM IST)</p>
+              <p><strong>Official Email:</strong> <a href={`mailto:${email}`}>{email}</a></p>
+              <p><strong>WhatsApp Support:</strong> <a href={`https://wa.me/${cleanWa}`} target="_blank" rel="noopener noreferrer">{whatsapp}</a></p>
             </div>
           </section>
         </article>

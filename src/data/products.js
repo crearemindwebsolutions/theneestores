@@ -401,4 +401,30 @@ export const getLiveBrandInfo = () => {
 
 export const products = getLiveProducts();
 export const individualPodis = getLivePodis();
-export const brandInfo = getLiveBrandInfo();
+export const brandInfo = new Proxy(rawBrandInfo, {
+  get(target, prop) {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem('thenee_cms_store_settings');
+        if (stored) {
+          const s = JSON.parse(stored);
+          if (prop === 'phones') {
+            return s.phone ? [s.phone, ...(target.phones?.slice(1) || [])] : target.phones;
+          }
+          if (prop in s && s[prop] !== undefined && s[prop] !== '') {
+            return s[prop];
+          }
+        }
+      } catch (e) {}
+    }
+    return target[prop];
+  },
+  ownKeys(target) {
+    const live = getLiveBrandInfo();
+    return Reflect.ownKeys(live);
+  },
+  getOwnPropertyDescriptor(target, prop) {
+    const live = getLiveBrandInfo();
+    return Object.getOwnPropertyDescriptor(live, prop) || Reflect.getOwnPropertyDescriptor(target, prop);
+  }
+});

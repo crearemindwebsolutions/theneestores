@@ -1,8 +1,12 @@
 import { brandInfo } from '../data/products'
 import useReveal from '../lib/useReveal'
+import useStoreSettings from '../lib/useStoreSettings'
 import './AboutUs.css'
 
 const AboutUs = () => {
+  const storeSettings = useStoreSettings()
+  const fssai = storeSettings?.fssai || brandInfo.fssai || '22425278000320'
+  const address = storeSettings?.address || brandInfo.address
   const sectionRef = useReveal([
     { selector: '.about-header', y: 20, duration: 0.6 },
     { selector: '.about-pillars-grid', y: 20, duration: 0.65, start: 'top 85%' },
@@ -107,7 +111,7 @@ const AboutUs = () => {
             <div className="about-trust-info">
               <strong>FSSAI Certified Unit</strong>
               <span className="about-fssai-label">FSSAI</span>
-              <span>License No: {brandInfo.fssai}</span>
+              <span>License No: {fssai}</span>
             </div>
           </div>
 
@@ -122,7 +126,7 @@ const AboutUs = () => {
             </div>
             <div className="about-trust-info">
               <strong>The Roots Enterprises</strong>
-              <span>{brandInfo.address}</span>
+              <span>{address}</span>
             </div>
           </div>
 

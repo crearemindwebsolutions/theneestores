@@ -1037,7 +1037,7 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
                   <div className="breakdown-row">
                     <span>Delivery Charges</span>
                     <span className={deliveryFee === 0 ? 'text-green font-bold' : ''}>
-                      {deliveryFee === 0 ? 'FREE' : '₹40'}
+                      {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}
                     </span>
                   </div>
                   <div className="breakdown-divider" />

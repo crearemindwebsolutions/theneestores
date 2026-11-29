@@ -2,9 +2,19 @@ import { useEffect } from 'react'
 import Navbar from './Navbar'
 import OfferMarquee from './OfferMarquee'
 import { brandInfo } from '../data/products'
+import useStoreSettings from '../lib/useStoreSettings'
 import './LegalPages.css'
 
 const TermsOfServicePage = ({ onOpenAccount }) => {
+  const storeSettings = useStoreSettings()
+  const fssai = storeSettings?.fssai || brandInfo.fssai || '22425278000320'
+  const address = storeSettings?.address || brandInfo.address || 'Manthiyoor, Kadayam, Tenkasi District, Tamil Nadu - 627415, India.'
+  const phone = storeSettings?.phone || brandInfo.phone || '+91 75502 48005'
+  const cleanPhone = phone.replace(/\s+/g, '')
+  const email = storeSettings?.email || brandInfo.email || 'rootsenterprises2025@gmail.com'
+  const whatsapp = storeSettings?.whatsapp || storeSettings?.phone || brandInfo.whatsapp || '+917550248005'
+  const cleanWa = whatsapp.replace(/\D/g, '')
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [])
@@ -190,7 +200,7 @@ const TermsOfServicePage = ({ onOpenAccount }) => {
               We stand behind the authenticity of our village-crafted herbal goods:
             </p>
             <ul className="legal-list">
-              <li><strong>Order Cancellations:</strong> You may cancel an order free of charge before it has been dispatched by calling our helpline (+91 75502 48005) or messaging us on WhatsApp. Once handed over to the courier, an order cannot be cancelled in transit.</li>
+              <li><strong>Order Cancellations:</strong> You may cancel an order free of charge before it has been dispatched by calling our helpline ({phone}) or messaging us on WhatsApp. Once handed over to the courier, an order cannot be cancelled in transit.</li>
               <li><strong>Food Safety & Consumables:</strong> In accordance with Indian health and hygiene standards, edible botanicals, herbal teas, and spice podis with broken seals cannot be returned.</li>
               <li><strong>Damaged, Defective or Incorrect Parcels:</strong> If your package arrives damaged in transit, with leaking seal, or with incorrect items, notify us within <strong>48 hours of delivery</strong> with unboxing photographs or video. We will promptly dispatch a free replacement batch or issue a 100% refund.</li>
               <li><strong>Refund Processing:</strong> Approved refunds are credited back to the original source account (UPI / Bank Account) within 5 to 7 business days through Razorpay.</li>
@@ -238,11 +248,11 @@ const TermsOfServicePage = ({ onOpenAccount }) => {
 
             <div className="legal-contact-card">
               <h4>THENEE Roots of Nature - Customer Care</h4>
-              <p><strong>Producer Unit:</strong> Manthiyoor, Kadayam, Tenkasi District, Tamil Nadu - 627415, India.</p>
-              <p><strong>FSSAI License:</strong> {brandInfo.fssai || '22425278000320'}</p>
-              <p><strong>Calling Helpline:</strong> <a href="tel:+917550248005">+91 75502 48005</a> (Mon - Sat, 10:00 AM to 7:00 PM IST)</p>
-              <p><strong>Official Email:</strong> <a href="mailto:crearemindwebsolutions@gmail.com">crearemindwebsolutions@gmail.com</a></p>
-              <p><strong>WhatsApp Support:</strong> <a href="https://wa.me/917550248005" target="_blank" rel="noopener noreferrer">+91 75502 48005</a></p>
+              <p><strong>Producer Unit:</strong> {address}</p>
+              <p><strong>FSSAI License:</strong> {fssai}</p>
+              <p><strong>Calling Helpline:</strong> <a href={`tel:${cleanPhone}`}>{phone}</a> (Mon - Sat, 10:00 AM to 7:00 PM IST)</p>
+              <p><strong>Official Email:</strong> <a href={`mailto:${email}`}>{email}</a></p>
+              <p><strong>WhatsApp Support:</strong> <a href={`https://wa.me/${cleanWa}`} target="_blank" rel="noopener noreferrer">{whatsapp}</a></p>
             </div>
           </section>
         </article>

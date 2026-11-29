@@ -6,7 +6,7 @@ import { getProductImage } from '../lib/productService'
 import './ProductModal.css'
 
 const ProductModal = () => {
-  const { selectedProduct, setSelectedProduct, addToCart } = useCart()
+  const { selectedProduct, setSelectedProduct, addToCart, storeSettings } = useCart()
   const [qty, setQty] = useState(1)
   const scrollRef = useRef(null)
   const touchStartY = useRef(0)
@@ -124,7 +124,7 @@ const ProductModal = () => {
                 skeletonBorderRadius="12px"
               />
             </div>
-            <span className="pmodal-badge-fssai">FSSAI Certified: {brandInfo.fssai}</span>
+            <span className="pmodal-badge-fssai">FSSAI Certified: {storeSettings?.fssai || brandInfo.fssai}</span>
           </div>
 
           {/* Right info - scrollable with sticky action bar */}

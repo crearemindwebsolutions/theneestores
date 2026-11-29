@@ -1,19 +1,10 @@
+import useStoreSettings from '../lib/useStoreSettings'
 import './OfferMarquee.css'
 
-const OFFERS = [
-  'CRAFTED BY RURAL WOMEN IN TAMIL NADU',
-  '100% PURE & ORGANIC BOTANICALS',
-  'FSSAI LICENSED: 22425278000320',
-  '16,000+ STRONG HAPPY CUSTOMER FAMILY',
-  'ZERO CHEMICALS, ZERO PRESERVATIVES, ZERO ADDED SUGAR',
-  'DIRECT FROM KADAYAM, TENKASI VILLAGE ROOTS',
-  'FREE SHIPPING ACROSS INDIA OVER ₹499',
-]
-
-const OfferMarqueeTrack = () => (
+const OfferMarqueeTrack = ({ offers }) => (
   <div className="offer-track">
-    {OFFERS.map((offer) => (
-      <span className="offer-item" key={offer}>
+    {offers.map((offer, idx) => (
+      <span className="offer-item" key={idx}>
         {offer}
         <span className="offer-dot" aria-hidden="true">
           ✦
@@ -23,13 +14,29 @@ const OfferMarqueeTrack = () => (
   </div>
 )
 
-const OfferMarquee = () => (
-  <div className="offer-marquee">
-    <div className="offer-marquee-track">
-      <OfferMarqueeTrack />
-      <OfferMarqueeTrack aria-hidden="true" />
+const OfferMarquee = () => {
+  const settings = useStoreSettings()
+  const fssai = settings?.fssai || '22425278000320'
+  const threshold = settings?.freeShippingThreshold ?? 499
+
+  const offers = [
+    'CRAFTED BY RURAL WOMEN IN TAMIL NADU',
+    '100% PURE & ORGANIC BOTANICALS',
+    `FSSAI LICENSED: ${fssai}`,
+    '16,000+ STRONG HAPPY CUSTOMER FAMILY',
+    'ZERO CHEMICALS, ZERO PRESERVATIVES, ZERO ADDED SUGAR',
+    'DIRECT FROM KADAYAM, TENKASI VILLAGE ROOTS',
+    `FREE SHIPPING ACROSS INDIA OVER ₹${threshold}`,
+  ]
+
+  return (
+    <div className="offer-marquee">
+      <div className="offer-marquee-track">
+        <OfferMarqueeTrack offers={offers} />
+        <OfferMarqueeTrack offers={offers} aria-hidden="true" />
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 export default OfferMarquee

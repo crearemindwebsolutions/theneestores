@@ -3,6 +3,7 @@ import { brandInfo } from '../data/products'
 import { authService, isSupabaseConfigured, supabase, profileService } from '../lib/supabase'
 import { getNumericUserId, attachNumericUserId } from '../lib/userIdHelper'
 import { getUserDataKey } from '../lib/userScope'
+import { useStoreSettings } from '../lib/useStoreSettings'
 
 const CartContext = createContext()
 
@@ -526,8 +527,10 @@ export const CartProvider = ({ children }) => {
   )
   const savings = Math.max(0, totalOriginal - subtotal)
 
-  // Free delivery threshold: ₹499
-  const freeShippingThreshold = 499
+  // Dynamic store configuration & dispatch rules
+  const storeSettings = useStoreSettings()
+  const freeShippingThreshold = Number(storeSettings?.freeShippingThreshold ?? 499)
+  const standardShippingFee = Number(storeSettings?.standardShippingFee ?? 40)
   const amountToFreeShipping = Math.max(0, freeShippingThreshold - subtotal)
   const isFreeShipping = subtotal >= freeShippingThreshold
 
@@ -569,12 +572,15 @@ export const CartProvider = ({ children }) => {
   }
 
   const isFreeDelivery = isFreeShipping || (appliedCoupon && appliedCoupon.type === 'shipping')
-  const deliveryFee = cartItems.length === 0 ? 0 : isFreeDelivery ? 0 : 40
+  const deliveryFee = cartItems.length === 0 ? 0 : isFreeDelivery ? 0 : standardShippingFee
   const grandTotal = Math.max(0, subtotal - couponDiscount + deliveryFee)
 
   const generateWhatsAppOrderUrl = () => {
+    const rawWa = storeSettings?.whatsapp || storeSettings?.phone || brandInfo.whatsapp || '917550248005'
+    const waNumber = rawWa.replace(/\D/g, '')
+
     if (cartItems.length === 0) {
-      return `https://wa.me/917550248005?text=${encodeURIComponent(
+      return `https://wa.me/${waNumber}?text=${encodeURIComponent(
         'Hello THENEE team! I would like to know more about your herbal products.'
       )}`
     }
@@ -591,9 +597,9 @@ export const CartProvider = ({ children }) => {
     if (savings > 0) {
       text += ` (Saved ₹${savings}!)`
     }
-    text += `\n*Final Total: ₹${grandTotal}*\nShipping: ${isFreeDelivery ? 'FREE Delivery' : 'Standard Delivery (₹40)'}\n\nPlease share the payment details and delivery time to my address. Thank you!`
+    text += `\n*Final Total: ₹${grandTotal}*\nShipping: ${isFreeDelivery ? 'FREE Delivery' : `Standard Delivery (₹${standardShippingFee})`}\n\nPlease share the payment details and delivery time to my address. Thank you!`
 
-    return `https://wa.me/917550248005?text=${encodeURIComponent(text)}`
+    return `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`
   }
 
   return (
@@ -611,7 +617,9 @@ export const CartProvider = ({ children }) => {
         totalCount,
         subtotal,
         savings,
+        storeSettings,
         freeShippingThreshold,
+        standardShippingFee,
         amountToFreeShipping,
         isFreeShipping,
         isFreeDelivery,

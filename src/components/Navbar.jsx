@@ -15,7 +15,7 @@ const NAV_LINKS = [
 
 const Navbar = ({ onOpenAccount, currentRoute = 'home' }) => {
   const [open, setOpen] = useState(false)
-  const { totalCount, openCart, isLoggedIn, currentUser } = useCart()
+  const { totalCount, openCart, isLoggedIn, currentUser, storeSettings } = useCart()
 
   const handleAccountClick = () => {
     if (onOpenAccount) {
@@ -96,7 +96,7 @@ const Navbar = ({ onOpenAccount, currentRoute = 'home' }) => {
       {/* Action Buttons on the Right */}
       <div className="navbar-actions">
         {/* FSSAI badge (desktop only) */}
-        <div className="navbar-fssai-pill" title={`FSSAI License: ${brandInfo.fssai}`}>
+        <div className="navbar-fssai-pill" title={`FSSAI License: ${storeSettings?.fssai || brandInfo.fssai || '22425278000320'}`}>
           <span className="fssai-dot" />
           <span className="fssai-text">FSSAI Certified</span>
         </div>

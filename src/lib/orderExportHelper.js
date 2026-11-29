@@ -4,6 +4,23 @@
 // ==============================================================================
 
 import { isRealAwb, getNumericUserId } from './supabase.js'
+import { cmsService } from './cmsService.js'
+
+function getExportSettings() {
+  try {
+    return cmsService.getStoreSettings()
+  } catch (e) {
+    return {
+      phone: '+91 7550248005',
+      whatsapp: '+917550248005',
+      email: 'rootsenterprises2025@gmail.com',
+      ordersEmail: 'orders@theneestores.com',
+      fssai: '22425278000320',
+      address: 'The Roots Enterprises, 2/224, South Street, Manthiyoor, Kadayam - 627415, Tenkasi District, Tamil Nadu',
+      standardShippingFee: 40,
+    }
+  }
+}
 
 /**
  * Computes dynamic counts for the 9 status filters based on the active orders ledger
@@ -531,10 +548,11 @@ export const openSingleOrderDetailSheet = (order) => {
     return
   }
 
+  const s = getExportSettings()
   const items = Array.isArray(order.items) ? order.items : []
   const subtotal = Number(order.subtotal || order.total_amount || 0)
   const discount = Number(order.discount || 0)
-  const deliveryFee = Number(order.delivery_fee ?? order.shipping_fee ?? order.shippingCharge ?? (subtotal > 499 ? 0 : 50))
+  const deliveryFee = Number(order.delivery_fee ?? order.shipping_fee ?? order.shippingCharge ?? (subtotal >= (s.freeShippingThreshold ?? 499) ? 0 : (s.standardShippingFee ?? 40)))
   const grandTotal = Number(order.total_amount || subtotal - discount + deliveryFee)
   const orderNum = order.order_number || order.id || 'N/A'
   const placedDate = order.created_at ? new Date(order.created_at).toLocaleString('en-IN') : new Date().toLocaleString('en-IN')
@@ -564,8 +582,8 @@ export const openSingleOrderDetailSheet = (order) => {
         <div class="brand-logo-text">THENEE</div>
         <span class="brand-motto">Crafted by Women • Rooted in Nature</span>
         <p class="brand-address">
-          The Roots Enterprises • 2/224, South Street, Manthiyoor, Kadayam - 627415, Tenkasi District, Tamil Nadu<br />
-          Central FSSAI License: <strong>#22425278000320</strong> • Patron Helpdesk: +91 7550248005
+          ${s.address || 'The Roots Enterprises • 2/224, South Street, Manthiyoor, Kadayam - 627415, Tenkasi District, Tamil Nadu'}<br />
+          Central FSSAI License: <strong>#${s.fssai || '22425278000320'}</strong> • Patron Helpdesk: ${s.phone || '+91 7550248005'}
         </p>
       </div>
       <div class="header-badge-box">
@@ -722,6 +740,7 @@ export const openSingleOrderDetailSheet = (order) => {
  */
 export const openOrdersStatusReport = (statusKey, ordersList = [], statusLabel = 'All Orders') => {
   const filtered = filterOrdersByStatusKey(ordersList, statusKey)
+  const s = getExportSettings()
 
   const win = window.open('', '_blank')
   if (!win) {
@@ -760,7 +779,7 @@ export const openOrdersStatusReport = (statusKey, ordersList = [], statusLabel =
         <div class="brand-logo-text">THENEE</div>
         <span class="brand-motto">Dispatch & Logistics Operations Ledger</span>
         <p class="brand-address">
-          The Roots Enterprises • Tenkasi Processing Unit #01 • FSSAI Lic: <strong>22425278000320</strong>
+          The Roots Enterprises • Tenkasi Processing Unit #01 • FSSAI Lic: <strong>${s.fssai || '22425278000320'}</strong>
         </p>
       </div>
       <div class="header-badge-box">
@@ -850,7 +869,7 @@ export const openOrdersStatusReport = (statusKey, ordersList = [], statusLabel =
     </table>
 
     <div class="footer-seal-strip">
-      <p>Report automatically compiled from THENEE Central Stores database • FSSAI Central License #22425278000320</p>
+      <p>Report automatically compiled from THENEE Central Stores database • FSSAI Central License #${s.fssai || '22425278000320'}</p>
     </div>
   </div>
 
@@ -882,13 +901,14 @@ export const openBulkInvoicesSheet = (matchedOrders = [], fromDate = '', toDate 
   }
 
   const rangeLabel = fromDate && toDate ? `${fromDate} to ${toDate}` : fromDate ? `From ${fromDate}` : toDate ? `Up to ${toDate}` : 'All Dates'
+  const s = getExportSettings()
 
   const invoicesHtml = matchedOrders
     .map((order, idx) => {
       const items = Array.isArray(order.items) ? order.items : []
       const subtotal = Number(order.subtotal || order.total_amount || 0)
       const discount = Number(order.discount || 0)
-      const deliveryFee = Number(order.delivery_fee ?? order.shipping_fee ?? order.shippingCharge ?? (subtotal > 499 ? 0 : 50))
+      const deliveryFee = Number(order.delivery_fee ?? order.shipping_fee ?? order.shippingCharge ?? (subtotal >= (s.freeShippingThreshold ?? 499) ? 0 : (s.standardShippingFee ?? 40)))
       const grandTotal = Number(order.total_amount || subtotal - discount + deliveryFee)
       const orderNum = order.order_number || order.id || `THN-${100000 + idx}`
       const invoiceNum = getUniqueInvoiceNumber(order, idx)
@@ -901,8 +921,8 @@ export const openBulkInvoicesSheet = (matchedOrders = [], fromDate = '', toDate 
           <div class="brand-logo-text">THENEE</div>
           <span class="brand-motto">Crafted by Women • Rooted in Nature</span>
           <p class="brand-address">
-            The Roots Enterprises • 2/224, South Street, Manthiyoor, Kadayam - 627415, Tenkasi District, TN<br />
-            Central FSSAI License: <strong>#22425278000320</strong> • Customer Care: +91 7550248005
+            ${s.address || 'The Roots Enterprises • 2/224, South Street, Manthiyoor, Kadayam - 627415, Tenkasi District, TN'}<br />
+            Central FSSAI License: <strong>#${s.fssai || '22425278000320'}</strong> • Customer Care: ${s.phone || '+91 7550248005'}
           </p>
         </div>
         <div class="header-badge-box">
@@ -917,9 +937,8 @@ export const openBulkInvoicesSheet = (matchedOrders = [], fromDate = '', toDate 
           <div class="col-card-title">Dispatched From (Supplier)</div>
           <p style="font-size: 0.82rem; line-height: 1.5; color: #385040;">
             <strong>THENEE Herbal Village Unit</strong><br />
-            The Roots Enterprises, Manthiyoor, Kadayam<br />
-            Tenkasi District, Tamil Nadu - 627415, India<br />
-            GST / Central FSSAI: #22425278000320
+            ${s.address || 'The Roots Enterprises, Manthiyoor, Kadayam, Tenkasi District, Tamil Nadu - 627415, India'}<br />
+            GST / Central FSSAI: #${s.fssai || '22425278000320'}
           </p>
         </div>
         <div class="col-card">
@@ -1003,8 +1022,8 @@ export const openBulkInvoicesSheet = (matchedOrders = [], fromDate = '', toDate 
       </div>
 
       <div class="footer-seal-strip">
-        <p>This is a computer generated official tax invoice issued under FSSAI Central License #22425278000320.</p>
-        <p>Authorized Dispatch Unit • Manthiyoor, Kadayam, Tenkasi District, TN - 627415</p>
+        <p>This is a computer generated official tax invoice issued under FSSAI Central License #${s.fssai || '22425278000320'}.</p>
+        <p>Authorized Dispatch Unit • ${s.address || 'Manthiyoor, Kadayam, Tenkasi District, TN - 627415'}</p>
       </div>
     </div>
     ${idx < matchedOrders.length - 1 ? '<div class="page-break-after"></div>' : ''}
@@ -1053,10 +1072,11 @@ export const openBulkInvoicesSheet = (matchedOrders = [], fromDate = '', toDate 
 export const openOfficialTaxInvoice = (order) => {
   if (!order) return
 
+  const s = getExportSettings()
   const items = Array.isArray(order.items) ? order.items : []
   const subtotal = Number(order.subtotal || order.total || order.total_amount || 0)
   const discount = Number(order.discount || 0)
-  const deliveryFee = Number(order.delivery_fee ?? order.shipping_fee ?? order.shippingCharge ?? (order.total_amount > 499 ? 0 : 40))
+  const deliveryFee = Number(order.delivery_fee ?? order.shipping_fee ?? order.shippingCharge ?? (order.total_amount >= (s.freeShippingThreshold ?? 499) ? 0 : (s.standardShippingFee ?? 40)))
   const grandTotal = Number(order.total_amount || order.total || (subtotal - discount + deliveryFee))
   const orderNum = order.order_number || order.id || 'N/A'
   const invoiceNum = getUniqueInvoiceNumber(order)
@@ -1074,6 +1094,7 @@ export const openOfficialTaxInvoice = (order) => {
     order.customer_phone ||
     order.phone ||
     (typeof order.shipping_address === 'object' && order.shipping_address ? order.shipping_address.phone : '') ||
+    s.phone ||
     '+91 75502 48005'
 
   const customerEmail =
@@ -1293,9 +1314,9 @@ export const openOfficialTaxInvoice = (order) => {
       <div class="inv-brand">
         <h1>THENEE</h1>
         <p>
-          <strong>The Roots Enterprises</strong> • Manthiyoor, Kadayam - 627415, Tenkasi District, Tamil Nadu<br />
-          Central FSSAI License: <strong>#22425278000320</strong> • Helpline: +91 7550248005<br />
-          Email: orders@theneestores.com • Web: www.theneestores.com
+          <strong>The Roots Enterprises</strong> • ${s.address || 'Manthiyoor, Kadayam - 627415, Tenkasi District, Tamil Nadu'}<br />
+          Central FSSAI License: <strong>#${s.fssai || '22425278000320'}</strong> • Helpline: ${s.phone || '+91 7550248005'}<br />
+          Email: ${s.email || 'orders@theneestores.com'} • Web: www.theneestores.com
         </p>
       </div>
       <div class="inv-badge-block">
@@ -1312,10 +1333,8 @@ export const openOfficialTaxInvoice = (order) => {
         <div class="party-title">Dispatched From (Seller)</div>
         <div class="party-name">THENEE Herbal Rural Processing Unit</div>
         <div class="party-details">
-          The Roots Enterprises, 2/224, South Street<br />
-          Manthiyoor, Kadayam, Tenkasi District<br />
-          Tamil Nadu - 627415, India<br />
-          FSSAI Lic: #22425278000320
+          ${s.address || 'The Roots Enterprises, 2/224, South Street, Manthiyoor, Kadayam, Tenkasi District, Tamil Nadu - 627415, India'}<br />
+          FSSAI Lic: #${s.fssai || '22425278000320'}
         </div>
       </div>
       <div>

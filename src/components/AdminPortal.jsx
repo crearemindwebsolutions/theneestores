@@ -1583,8 +1583,11 @@ const AdminPortal = ({ onBack }) => {
   // --------------------------------------------------------------------------
   const handleSaveStoreSettings = (e) => {
     e.preventDefault()
-    cmsService.saveStoreSettings(storeSettings)
-    showToast('Store settings, contact info, and dispatch rules updated!')
+    const updated = cmsService.saveStoreSettings(storeSettings)
+    if (updated) {
+      setStoreSettings(updated)
+    }
+    showToast('Store settings, contact info, and dispatch rules updated across entire website!')
   }
 
   const handleChangePin = (e) => {
@@ -4623,8 +4626,8 @@ const AdminPortal = ({ onBack }) => {
                     <h1 className="inv-brand-title">THENEE</h1>
                     <span className="inv-brand-tag">Crafted by Women. Rooted in Nature.</span>
                     <p className="inv-origin">
-                      The Roots Enterprises, 2/224, South Street, Manthiyoor, Kadayam - 627415, Tenkasi District, TN.<br />
-                      Central FSSAI License: #22425278000320 • Customer Care: +91 7550248005
+                      {storeSettings.address || 'The Roots Enterprises, 2/224, South Street, Manthiyoor, Kadayam - 627415, Tenkasi District, TN.'}<br />
+                      Central FSSAI License: #{storeSettings.fssai || '22425278000320'} • Customer Care: {storeSettings.phone || '+91 7550248005'}
                     </p>
                   </div>
                   <div className="inv-badge-box">
@@ -4642,8 +4645,7 @@ const AdminPortal = ({ onBack }) => {
                     <strong>Dispatched From:</strong>
                     <p>
                       THENEE Herbal Village Unit<br />
-                      Manthiyoor, Kadayam, Tenkasi District<br />
-                      Tamil Nadu - 627415, India
+                      {storeSettings.address || 'Manthiyoor, Kadayam, Tenkasi District, Tamil Nadu - 627415, India'}
                     </p>
                   </div>
                   <div className="inv-party-box">

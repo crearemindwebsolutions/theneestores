@@ -235,7 +235,7 @@ function buildOrderConfirmationHtml(order) {
 
                     <!-- SUPPORT INFO -->
                     <p style="font-size: 13px; color: #6C8271; line-height: 1.4; margin: 0;">
-                      Questions or modifications? Reach our Tenkasi unit on WhatsApp at <strong>+91 75502 48005</strong> or email us at <strong>${brandInfo.email}</strong>.
+                      Questions or modifications? Reach our Tenkasi unit on WhatsApp at <strong>${brandInfo.whatsapp || brandInfo.phone || '+91 75502 48005'}</strong> or email us at <strong>${brandInfo.email}</strong>.
                     </p>
                   </td>
                 </tr>
@@ -244,7 +244,7 @@ function buildOrderConfirmationHtml(order) {
                 <tr>
                   <td align="center" style="background-color: #F8FAF7; padding: 20px; border-top: 1px solid #E4ECE3; text-align: center; font-size: 11px; color: #8A9A8C;">
                     <div>© ${new Date().getFullYear()} The Roots Enterprises • FSSAI License: ${brandInfo.fssai}</div>
-                    <div style="margin-top: 4px;">Manthiyoor, Kadayam, Tenkasi District, Tamil Nadu - 627415</div>
+                    <div style="margin-top: 4px;">${brandInfo.address || 'Manthiyoor, Kadayam, Tenkasi District, Tamil Nadu - 627415'}</div>
                   </td>
                 </tr>
 
@@ -322,7 +322,7 @@ function buildInquiryHtml(inquiry, isAdminCopy = false) {
         "${inquiry.message}"
       </div>
       <p style="font-size: 12px; color: #7A8C7D;">
-        Need urgent assistance? Chat with us on WhatsApp at +91 75502 48005.
+        Need urgent assistance? Chat with us on WhatsApp at ${brandInfo.whatsapp || brandInfo.phone || '+91 75502 48005'}.
       </p>
     </div>
   `

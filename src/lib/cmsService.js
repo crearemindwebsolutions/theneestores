@@ -156,6 +156,9 @@ export const cmsService = {
   notifyUpdate() {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('thenee_cms_updated', { detail: { timestamp: Date.now() } }))
+      try {
+        window.dispatchEvent(new Event('storage'))
+      } catch (e) {}
     }
   },
 
@@ -370,7 +373,12 @@ export const cmsService = {
   saveStoreSettings(settings) {
     if (typeof window === 'undefined') return
     const current = this.getStoreSettings()
-    const updated = { ...current, ...settings }
+    const updated = {
+      ...current,
+      ...settings,
+      freeShippingThreshold: Number(settings.freeShippingThreshold ?? current.freeShippingThreshold ?? 499),
+      standardShippingFee: Number(settings.standardShippingFee ?? current.standardShippingFee ?? 40),
+    }
     localStorage.setItem(STORAGE_KEYS.STORE_SETTINGS, JSON.stringify(updated))
     this.notifyUpdate()
     if (supabase) {
@@ -382,6 +390,7 @@ export const cmsService = {
         })
       )
     }
+    return updated
   },
 
   // --------------------------------------------------------------------------
@@ -490,12 +499,23 @@ export const cmsService = {
 
   async syncFromDatabase() {
     await productService.syncFromDatabase()
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.from('store_settings').select('settings').eq('key', 'main').maybeSingle()
+        if (data && data.settings) {
+          localStorage.setItem(STORAGE_KEYS.STORE_SETTINGS, JSON.stringify(data.settings))
+          this.notifyUpdate()
+        }
+      } catch (e) {
+        // quiet ignore if table doesn't exist
+      }
+    }
   },
 }
 
-// Bootstrap catalog synchronization from central database on load
+// Bootstrap catalog & store settings synchronization from central database on load
 if (typeof window !== 'undefined') {
   setTimeout(() => {
-    productService.syncFromDatabase()
+    cmsService.syncFromDatabase()
   }, 100)
 }

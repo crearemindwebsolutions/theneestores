@@ -1,11 +1,21 @@
 import { useState } from 'react'
 import { brandInfo, products } from '../data/products'
 import useReveal from '../lib/useReveal'
+import useStoreSettings from '../lib/useStoreSettings'
 import './Footer.css'
 
 const Footer = () => {
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
+  const storeSettings = useStoreSettings()
+
+  const fssai = storeSettings?.fssai || brandInfo.fssai || '22425278000320'
+  const helpline = storeSettings?.phone || brandInfo.phone || '+91 75502 48005'
+  const cleanHelpline = helpline.replace(/\s+/g, '')
+  const whatsapp = storeSettings?.whatsapp || storeSettings?.phone || brandInfo.whatsapp || '+917550248005'
+  const cleanWhatsapp = whatsapp.replace(/\D/g, '')
+  const address = storeSettings?.address || brandInfo.address || 'Manthiyoor, Kadayam, Tenkasi'
+  const shortAddress = address.split(',').length > 2 ? address.split(',').slice(-3).join(', ').trim() : address
 
   const sectionRef = useReveal([
     { selector: '.footer-newsletter-card', y: 30, duration: 0.7, start: 'top 95%' },
@@ -63,7 +73,7 @@ const Footer = () => {
             </svg>
             <div className="fssai-pill-text">
               <span className="fssai-pill-title">GOVT. FSSAI LICENSED</span>
-              <span className="fssai-pill-code">{brandInfo.fssai || '22425278000320'}</span>
+              <span className="fssai-pill-code">{fssai}</span>
             </div>
           </div>
         </div>
@@ -128,7 +138,7 @@ const Footer = () => {
 
           <div className="footer-pill-actions">
             <a
-              href={`https://wa.me/917550248005?text=${encodeURIComponent(
+              href={`https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
                 'Hello THENEE team! I would like to order your authentic products.'
               )}`}
               target="_blank"
@@ -158,9 +168,9 @@ const Footer = () => {
 
           {/* Simple Contact Note */}
           <div className="footer-simple-contact">
-            <span className="footer-simple-loc">Manthiyoor, Kadayam, Tenkasi</span>
-            <a href="tel:+917550248005" className="footer-simple-call">
-              Helpline: +91 75502 48005
+            <span className="footer-simple-loc" title={address}>{shortAddress}</span>
+            <a href={`tel:${cleanHelpline}`} className="footer-simple-call">
+              Helpline: {helpline}
             </a>
           </div>
         </div>
