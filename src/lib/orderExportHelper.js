@@ -3,7 +3,7 @@
 // Generates single-order detail sheets, status-filtered reports, and bulk invoices
 // ==============================================================================
 
-import { isRealAwb, getNumericUserId } from './supabase'
+import { isRealAwb, getNumericUserId } from './supabase.js'
 
 /**
  * Computes dynamic counts for the 9 status filters based on the active orders ledger
