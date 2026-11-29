@@ -101,9 +101,10 @@ export const ImageWithSkeleton = ({
   className = '',
   style = {},
   skeletonBorderRadius = '8px',
+  fallbackSrc = '/images/custom_thenee/herbal-tea-product.jpg',
   ...props
 }) => {
-  // If this image was already loaded during this session, show immediately without shimmer
+  const [currentSrc, setCurrentSrc] = useState(src || fallbackSrc)
   const [isLoaded, setIsLoaded] = useState(() => {
     if (!src) return true
     return loadedImageCache.has(src)
@@ -112,19 +113,22 @@ export const ImageWithSkeleton = ({
   const imgRef = useRef(null)
 
   useEffect(() => {
-    if (!src) {
+    const nextSrc = src || fallbackSrc
+    setCurrentSrc(nextSrc)
+    setIsError(false)
+
+    if (!nextSrc) {
       setIsLoaded(true)
       return
     }
 
-    if (loadedImageCache.has(src)) {
+    if (loadedImageCache.has(nextSrc)) {
       setIsLoaded(true)
       return
     }
 
-    // Check if browser already has image loaded in cache
     if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
-      loadedImageCache.add(src)
+      loadedImageCache.add(nextSrc)
       setIsLoaded(true)
       return
     }
@@ -136,15 +140,20 @@ export const ImageWithSkeleton = ({
     }, 400)
 
     return () => clearTimeout(fallbackTimer)
-  }, [src])
+  }, [src, fallbackSrc])
 
   const handleLoad = () => {
-    if (src) loadedImageCache.add(src)
+    if (currentSrc) loadedImageCache.add(currentSrc)
     setIsLoaded(true)
   }
 
   const handleError = () => {
-    setIsError(true)
+    if (fallbackSrc && currentSrc !== fallbackSrc) {
+      setCurrentSrc(fallbackSrc)
+      setIsError(false)
+    } else {
+      setIsError(true)
+    }
     setIsLoaded(true)
   }
 
@@ -158,7 +167,7 @@ export const ImageWithSkeleton = ({
       )}
       <img
         ref={imgRef}
-        src={src}
+        src={currentSrc}
         alt={alt}
         className={`smart-image-elem ${isLoaded ? 'is-loaded' : ''} ${className}`}
         style={style}

@@ -1,8 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useProducts } from '../lib/useProducts'
 import { useCart } from '../context/CartContext'
-import useReveal from '../lib/useReveal'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './BestSellers.css'
 
 const CATEGORIES = [
@@ -13,24 +11,30 @@ const CATEGORIES = [
 ]
 
 const BestSellers = () => {
-  const { products: productList, podis: podisList, getProductImage } = useProducts()
+  const { products: productList, podis: podisList, getProductImage, handleImageError } = useProducts()
   const [activeCategory, setActiveCategory] = useState('all')
   const { addToCart, setSelectedProduct, openCart } = useCart()
 
-  useEffect(() => {
-    ScrollTrigger.refresh()
-  }, [activeCategory])
-
-  const sectionRef = useReveal([
-    { selector: '.bestsellers-top', y: 30, duration: 0.7 },
-    { selector: '.bs-card', y: 60, scale: 0.94, duration: 0.7, stagger: 0.1, start: 'top 80%' },
-  ])
+  const sectionRef = useRef(null)
+  const productGridRef = useRef(null)
+  const podisGridRef = useRef(null)
 
   // Filter products
   const filteredProducts =
     activeCategory === 'all'
       ? productList
       : productList.filter((p) => p.category === activeCategory)
+
+  // Guarantee all cards are permanently 100% visible on mount and updates
+  useEffect(() => {
+    if (sectionRef.current) {
+      const allCards = sectionRef.current.querySelectorAll('.bs-card')
+      allCards.forEach((c) => {
+        c.style.opacity = '1'
+        c.style.transform = 'none'
+      })
+    }
+  }, [productList.length, podisList.length, activeCategory])
 
   return (
     <section className="bestsellers" id="catalog" ref={sectionRef}>
@@ -55,7 +59,7 @@ const BestSellers = () => {
       </div>
 
       {/* Flagship Hero Grid (includes the 4 GSAP landing slots) */}
-      <div className="bestsellers-grid">
+      <div className="bestsellers-grid" ref={productGridRef}>
         {filteredProducts.map((p) => (
           <div className="bs-card" key={p.id}>
             <div
@@ -68,6 +72,9 @@ const BestSellers = () => {
                 alt={p.name}
                 className="bs-card-img"
                 data-perfume-id={p.id}
+                onError={(e) => handleImageError(e, '/images/custom_thenee/herbal-tea-product.jpg')}
+                loading="eager"
+                decoding="async"
               />
             </div>
 
@@ -113,7 +120,7 @@ const BestSellers = () => {
         </p>
       </div>
 
-      <div className="bestsellers-grid">
+      <div className="bestsellers-grid" ref={podisGridRef}>
         {podisList.map((podi) => (
           <div className="bs-card" key={podi.id}>
             <div
@@ -122,9 +129,12 @@ const BestSellers = () => {
               title="Click for full benefits & ingredients"
             >
               <img
-                src={podi.cardImage || podi.image || podi.bottle}
+                src={getProductImage(podi)}
                 alt={podi.name}
                 className="bs-card-img"
+                onError={(e) => handleImageError(e, '/images/custom_thenee/garlic-podi.jpg')}
+                loading="eager"
+                decoding="async"
               />
             </div>
 

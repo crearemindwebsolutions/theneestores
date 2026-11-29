@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { productService, getProductImage, getProductBottle } from './productService'
+import { productService, getProductImage, getProductBottle, handleImageError, DEFAULT_PRODUCT_IMAGES } from './productService'
 
 export function useProducts() {
   const [products, setProducts] = useState(() => productService.getProducts())
@@ -25,7 +25,7 @@ export function useProducts() {
     }
   }, [])
 
-  return { products, podis, getProductImage, getProductBottle }
+  return { products, podis, getProductImage, getProductBottle, handleImageError, DEFAULT_PRODUCT_IMAGES }
 }
 
-export { getProductImage, getProductBottle }
+export { getProductImage, getProductBottle, handleImageError, DEFAULT_PRODUCT_IMAGES }

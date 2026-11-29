@@ -17,6 +17,41 @@ export const DEFAULT_PRICE_MAP = {
   'sesame-podi': 180,
 }
 
+export const DEFAULT_PRODUCT_IMAGES = {
+  'herbal-tea': {
+    image: '/images/custom_thenee/herbal-tea-product.jpg',
+    bottle: '/images/custom_thenee/herbal-tea-bottle.png',
+  },
+  'bliss-tea': {
+    image: '/images/custom_thenee/bliss-tea-product.jpg',
+    bottle: '/images/custom_thenee/bliss-tea-bottle.png',
+  },
+  'moringa-powder': {
+    image: '/images/custom_thenee/moringa-powder-product.jpg',
+    bottle: '/images/custom_thenee/moringa-powder-bottle.png',
+  },
+  'food-podis-collection': {
+    image: '/images/custom_thenee/food-podis-product.jpg',
+    bottle: '/images/custom_thenee/food-podis-bottle.png',
+  },
+  'garlic-podi': {
+    image: '/images/custom_thenee/garlic-podi.jpg',
+    bottle: '/images/custom_thenee/garlic-podi-float.png',
+  },
+  'curry-leaves-podi': {
+    image: '/images/custom_thenee/curry-leaves-podi.jpg',
+    bottle: '/images/custom_thenee/curry-leaves-podi-float.png',
+  },
+  'moringa-podi': {
+    image: '/images/custom_thenee/moringa-podi.jpg',
+    bottle: '/images/custom_thenee/moringa-podi-float.png',
+  },
+  'sesame-podi': {
+    image: '/images/custom_thenee/sesame-podi.jpg',
+    bottle: '/images/custom_thenee/sesame-podi-float.png',
+  },
+}
+
 export const DEFAULT_PRODUCTS = [
   {
     id: 'bliss-tea',
@@ -230,14 +265,53 @@ const STORAGE_KEYS = {
   PODIS: 'thenee_podis_master',
 }
 
+export const handleImageError = (e, fallbackSrc) => {
+  const target = e?.currentTarget || e?.target
+  if (!target) return
+  const fallback = fallbackSrc || '/images/custom_thenee/herbal-tea-product.jpg'
+  if (target.src && (target.src.endsWith(fallback) || target.src === fallback)) {
+    target.style.display = 'block'
+    return
+  }
+  target.onerror = null
+  target.src = fallback
+}
+
 export const getProductImage = (p) => {
   if (!p) return '/images/custom_thenee/herbal-tea-product.jpg'
-  return p.cardImage || p.image || p.card_image || p.bottle || '/images/custom_thenee/herbal-tea-product.jpg'
+  const id = typeof p === 'string' ? p : p.id
+  const defaultEntry = DEFAULT_PRODUCT_IMAGES[id]
+  const defaultFallback = defaultEntry?.image || (PODI_IDS.has(id) ? '/images/custom_thenee/garlic-podi.jpg' : '/images/custom_thenee/herbal-tea-product.jpg')
+
+  if (typeof p === 'string') return defaultFallback
+
+  const candidate = p.cardImage || p.image || p.card_image || p.bottle
+  if (!candidate || typeof candidate !== 'string' || candidate.trim() === '') {
+    return defaultFallback
+  }
+  // Reject raw base64 data URLs that bloat memory and fail on Vercel
+  if (candidate.startsWith('data:image')) {
+    return defaultFallback
+  }
+  return candidate
 }
 
 export const getProductBottle = (p) => {
   if (!p) return '/images/custom_thenee/herbal-tea-bottle.png'
-  return p.bottle || p.cardImage || p.image || '/images/custom_thenee/herbal-tea-bottle.png'
+  const id = typeof p === 'string' ? p : p.id
+  const defaultEntry = DEFAULT_PRODUCT_IMAGES[id]
+  const defaultFallback = defaultEntry?.bottle || defaultEntry?.image || (PODI_IDS.has(id) ? '/images/custom_thenee/garlic-podi-float.png' : '/images/custom_thenee/herbal-tea-bottle.png')
+
+  if (typeof p === 'string') return defaultFallback
+
+  const candidate = p.bottle || p.cardImage || p.image
+  if (!candidate || typeof candidate !== 'string' || candidate.trim() === '') {
+    return defaultFallback
+  }
+  if (candidate.startsWith('data:image')) {
+    return defaultFallback
+  }
+  return candidate
 }
 
 // Sanitize product items so price is NEVER 0 and image properties are unified
@@ -246,17 +320,27 @@ const sanitizeProductList = (items, isPodiList = false) => {
   return items.map((item) => {
     const fallbackPrice = DEFAULT_PRICE_MAP[item.id] || (isPodiList ? 180 : 299)
     const cleanPrice = Number(item.price) > 0 ? Number(item.price) : fallbackPrice
-    const activeImg = item.cardImage || item.image || item.card_image || item.bottle || ''
-    const defaultImg = isPodiList ? '/images/custom_thenee/garlic-podi.jpg' : '/images/custom_thenee/herbal-tea-product.jpg'
-    const finalImg = activeImg || defaultImg
+    const defaultEntry = DEFAULT_PRODUCT_IMAGES[item.id]
+    const defaultImg = defaultEntry?.image || (isPodiList ? '/images/custom_thenee/garlic-podi.jpg' : '/images/custom_thenee/herbal-tea-product.jpg')
+    const defaultBottle = defaultEntry?.bottle || defaultImg
+
+    let activeImg = item.cardImage || item.image || item.card_image || ''
+    if (!activeImg || activeImg.startsWith('data:image')) {
+      activeImg = defaultImg
+    }
+
+    let activeBottle = item.bottle || ''
+    if (!activeBottle || activeBottle.startsWith('data:image')) {
+      activeBottle = defaultBottle
+    }
 
     return {
       ...item,
       price: cleanPrice,
-      cardImage: finalImg,
-      image: finalImg,
-      bottle: item.bottle || finalImg,
-      poster: item.poster || finalImg,
+      cardImage: activeImg,
+      image: activeImg,
+      bottle: activeBottle,
+      poster: activeImg,
       inStock: item.inStock !== false,
       stockCount: Number(item.stockCount) > 0 ? Number(item.stockCount) : 50,
     }
@@ -268,7 +352,19 @@ const formatProductFromDb = (row) => {
   const isPodi = PODI_IDS.has(row.id) || row.category === 'podi'
   const fallbackPrice = DEFAULT_PRICE_MAP[row.id] || (isPodi ? 180 : 299)
   const cleanPrice = Number(row.price) > 0 ? Number(row.price) : fallbackPrice
-  const activeImg = row.card_image || row.image || row.bottle || (isPodi ? '/images/custom_thenee/garlic-podi.jpg' : '/images/custom_thenee/herbal-tea-product.jpg')
+  const defaultEntry = DEFAULT_PRODUCT_IMAGES[row.id]
+  const defaultImg = defaultEntry?.image || (isPodi ? '/images/custom_thenee/garlic-podi.jpg' : '/images/custom_thenee/herbal-tea-product.jpg')
+  const defaultBottle = defaultEntry?.bottle || defaultImg
+
+  let activeImg = row.card_image || row.image || ''
+  if (!activeImg || activeImg.startsWith('data:image')) {
+    activeImg = defaultImg
+  }
+
+  let activeBottle = row.bottle || ''
+  if (!activeBottle || activeBottle.startsWith('data:image')) {
+    activeBottle = defaultBottle
+  }
 
   return {
     id: row.id,
@@ -287,8 +383,8 @@ const formatProductFromDb = (row) => {
     ingredients: row.ingredients || '',
     image: activeImg,
     cardImage: activeImg,
-    bottle: row.bottle || activeImg,
-    poster: row.poster || activeImg,
+    bottle: activeBottle,
+    poster: activeImg,
     inStock: row.in_stock !== false,
     stockCount: Number(row.stock_count) > 0 ? Number(row.stock_count) : 50,
     keyBenefits: Array.isArray(row.key_benefits) ? row.key_benefits : [],

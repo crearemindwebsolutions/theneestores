@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scroll-Linked Canvas Image Sequence | Apple AirPods Style</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- GSAP & ScrollTrigger CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0A140E;
+      color: #FAFBF9;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Intro & Outro dummy sections for natural scroll feeling */
+    .site-intro,
+    .site-outro {
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      text-align: center;
+      background: radial-gradient(circle at center, #12281C 0%, #0A140E 100%);
+    }
+
+    .site-intro h2,
+    .site-outro h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      margin-bottom: 16px;
+      color: #F0F5F2;
+    }
+
+    .site-intro p,
+    .site-outro p {
+      color: rgba(240, 245, 242, 0.72);
+      max-width: 540px;
+      line-height: 1.6;
+      font-size: 1.05rem;
+    }
+
+    /* ==========================================================================
+       CANVAS SEQUENCE CONTAINER (PINNED SECTION)
+       ========================================================================== */
+    .sequence-section {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #0A140E;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .sequence-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Apple-style Vignette & Text Overlay */
+    .sequence-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6vh 6vw;
+      background: radial-gradient(circle at center, rgba(10, 20, 14, 0) 35%, rgba(10, 20, 14, 0.75) 100%);
+    }
+
+    .seq-header {
+      max-width: 560px;
+    }
+
+    .seq-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #A3C9A8;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .seq-pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 10px #4ADE80;
+      display: inline-block;
+      animation: seqPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes seqPulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .seq-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 700;
+      color: #FAFBF9;
+      line-height: 1.1;
+      margin-bottom: 12px;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .seq-subtitle {
+      color: rgba(240, 245, 242, 0.8);
+      font-size: clamp(0.95rem, 1.6vw, 1.18rem);
+      line-height: 1.55;
+      max-width: 460px;
+    }
+
+    /* Scroll Prompt Indicator */
+    .seq-scroll-prompt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .seq-mouse {
+      width: 22px;
+      height: 34px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .seq-wheel {
+      width: 3px;
+      height: 6px;
+      background: #FAFBF9;
+      border-radius: 2px;
+      position: absolute;
+      top: 6px;
+      animation: seqWheel 1.6s infinite ease-in-out;
+    }
+
+    @keyframes seqWheel {
+      0% { opacity: 0; transform: translateY(0); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(14px); }
+    }
+
+    /* Loading Progress Bar */
+    .seq-loading {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      z-index: 10;
+      background: rgba(10, 20, 14, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 9px 18px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #A3C9A8;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: opacity 0.5s ease;
+    }
+
+    .seq-progress-track {
+      width: 65px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .seq-progress-fill {
+      height: 100%;
+      background: #4ADE80;
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.15s ease;
+    }
+
+    @media (max-width: 768px) {
+      .sequence-overlay {
+        padding: 8vh 5vw 4vh 5vw;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Optional Pre-scroll content -->
+  <section class="site-intro">
+    <h2>THENEE Herbal Experiences</h2>
+    <p>Scroll down to reveal the cinematic 300-frame botanical journey, pinned frame-by-frame with Apple-grade smooth scrubbing.</p>
+  </section>
+
+  <!-- ========================================================================
+       APPLE AIRPODS STYLE SCROLL-PINNED CANVAS SEQUENCE
+       ======================================================================== -->
+  <section id="sequenceSection" class="sequence-section">
+    <!-- Primary HTML Canvas -->
+    <canvas id="sequenceCanvas" class="sequence-canvas"></canvas>
+
+    <!-- Header & Prompt Overlay -->
+    <div class="sequence-overlay">
+      <div class="seq-header">
+        <div class="seq-badge">
+          <span class="seq-pulse-dot"></span>
+          <span>Cinematic Botanical Journey</span>
+        </div>
+        <h1 class="seq-title">Crafted by Nature</h1>
+        <p class="seq-subtitle">Pure Western Ghats Botanical Formulations, revealed frame by frame.</p>
+      </div>
+
+      <div class="seq-scroll-prompt">
+        <div class="seq-mouse">
+          <div class="seq-wheel"></div>
+        </div>
+        <span>Scroll down to control playback</span>
+      </div>
+    </div>
+
+    <!-- Loading progress indicator -->
+    <div id="seqLoading" class="seq-loading">
+      <span id="seqProgressText">Preloading 0%</span>
+      <div class="seq-progress-track">
+        <div id="seqProgressFill" class="seq-progress-fill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Optional Post-scroll content -->
+  <section class="site-outro">
+    <h2>Rooted in Authenticity</h2>
+    <p>100% handcrafted by women artisans in Manthiyoor, Kadayam, Tenkasi District.</p>
+  </section>
+
+  <!-- ========================================================================
+       GSAP SCROLLTRIGGER CANVAS CONTROLLER SCRIPT
+       ======================================================================== -->
+  <script>
+    (function () {
+      // Configuration
+      const FRAME_COUNT = 300;
+      const FRAME_PREFIX = '/hero-frames/ezgif-frame-';
+      const FRAME_EXTENSION = '.jpg';
+      const SCROLL_DISTANCE = '300vh'; // Total scroll travel distance
+      const SCRUB_SMOOTHNESS = 0.6;   // Apple-style inertia (0 = instant, 1+ = heavy inertia)
+      const FIT_MODE = 'cover';        // 'cover' or 'contain'
+
+      // DOM Elements
+      const section = document.getElementById('sequenceSection');
+      const canvas = document.getElementById('sequenceCanvas');
+      const ctx = canvas.getContext('2d');
+      const loadingEl = document.getElementById('seqLoading');
+      const progressText = document.getElementById('seqProgressText');
+      const progressFill = document.getElementById('seqProgressFill');
+
+      // Cache array for preloaded Image objects
+      const images = new Array(FRAME_COUNT + 1);
+      let currentFrame = 1;
+      let animFrameId = null;
+
+      // Pad frame number to 3 digits (001, 002, ... 300)
+      function getFrameUrl(index) {
+        const padded = String(index).padStart(3, '0');
+        return `${FRAME_PREFIX}${padded}${FRAME_EXTENSION}`;
+      }
+
+      // Draw image onto canvas maintaining aspect ratio and centering
+      function drawImage(img) {
+        if (!img || !img.naturalWidth) return;
+
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+
+        const hRatio = cw / iw;
+        const vRatio = ch / ih;
+        const ratio = FIT_MODE === 'cover' ? Math.max(hRatio, vRatio) : Math.min(hRatio, vRatio);
+
+        const centerShiftX = (cw - iw * ratio) / 2;
+        const centerShiftY = (ch - ih * ratio) / 2;
+
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        ctx.drawImage(
+          img,
+          0,
+          0,
+          iw,
+          ih,
+          centerShiftX,
+          centerShiftY,
+          iw * ratio,
+          ih * ratio
+        );
+      }
+
+      // Graceful fallback: find nearest loaded frame if current frame is still streaming
+      function getNearestLoadedImage(targetIndex) {
+        if (images[targetIndex] && images[targetIndex].complete && images[targetIndex].naturalWidth > 0) {
+          return images[targetIndex];
+        }
+
+        // Search outward for closest loaded neighbor
+        for (let offset = 1; offset < FRAME_COUNT; offset++) {
+          const lower = targetIndex - offset;
+          if (lower >= 1 && images[lower] && images[lower].complete && images[lower].naturalWidth > 0) {
+            return images[lower];
+          }
+          const upper = targetIndex + offset;
+          if (upper <= FRAME_COUNT && images[upper] && images[upper].complete && images[upper].naturalWidth > 0) {
+            return images[upper];
+          }
+        }
+
+        return images[1] || null;
+      }
+
+      // Render target frame
+      function render(index) {
+        const safeIndex = Math.max(1, Math.min(FRAME_COUNT, Math.round(index)));
+        currentFrame = safeIndex;
+        const img = getNearestLoadedImage(safeIndex);
+        if (img) {
+          drawImage(img);
+        }
+      }
+
+      // Resize canvas to match high-DPI retina display
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const targetWidth = Math.floor(rect.width * dpr);
+        const targetHeight = Math.floor(rect.height * dpr);
+
+        if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+          canvas.width = targetWidth;
+          canvas.height = targetHeight;
+        }
+
+        render(currentFrame);
+      }
+
+      // 1. Preload frame 1 immediately as instant fallback poster
+      const firstImg = new Image();
+      firstImg.src = getFrameUrl(1);
+      images[1] = firstImg;
+      firstImg.onload = function () {
+        resizeCanvas();
+        render(1);
+      };
+
+      // 2. Preload remaining frames with progress tracking
+      let loadedCount = 0;
+      for (let i = 2; i <= FRAME_COUNT; i++) {
+        const img = new Image();
+        img.src = getFrameUrl(i);
+        images[i] = img;
+
+        const onFinished = function () {
+          loadedCount++;
+          const percent = Math.min(100, Math.round((loadedCount / (FRAME_COUNT - 1)) * 100));
+          progressText.textContent = `Preloading ${percent}%`;
+          progressFill.style.width = `${percent}%`;
+
+          if (loadedCount >= FRAME_COUNT - 1) {
+            // Fade out loading indicator
+            setTimeout(function () {
+              loadingEl.style.opacity = '0';
+              setTimeout(function () {
+                loadingEl.style.display = 'none';
+              }, 500);
+            }, 300);
+          }
+        };
+
+        img.onload = onFinished;
+        img.onerror = onFinished;
+      }
+
+      // 3. Initialize GSAP ScrollTrigger
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', resizeCanvas);
+      resizeCanvas();
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: `+=${SCROLL_DISTANCE}`,
+        pin: true,
+        pinSpacing: true,
+        scrub: SCRUB_SMOOTHNESS,
+        anticipatePin: 1,
+        onUpdate: function (self) {
+          const targetFrame = Math.round(1 + self.progress * (FRAME_COUNT - 1));
+
+          if (targetFrame !== currentFrame) {
+            if (animFrameId) {
+              cancelAnimationFrame(animFrameId);
+            }
+            animFrameId = requestAnimationFrame(function () {
+              render(targetFrame);
+            });
+          }
+        },
+      });
+    })();
+  </script>
+</body>
+</html>

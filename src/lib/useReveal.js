@@ -39,9 +39,10 @@ export default function useReveal(groups, sharedOptions = {}) {
           duration: isMobile ? 0.4 : (g.duration ?? 0.75),
           ease: g.ease ?? 'power3.out',
           stagger: isMobile ? 0.03 : (g.stagger ?? 0.08),
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: ref.current,
-            start: g.start ?? (isMobile ? 'top 95%' : 'top 85%'),
+            start: g.start ?? (isMobile ? 'top 96%' : 'top 92%'),
             once: true,
           },
         })

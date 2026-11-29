@@ -6,7 +6,7 @@ import {
   FaPause,
 } from 'react-icons/fa'
 import { products, individualPodis } from '../data/products'
-import { productService, getProductImage, getProductBottle } from '../lib/productService'
+import { productService, getProductImage, getProductBottle, handleImageError } from '../lib/productService'
 import { cmsService } from '../lib/cmsService'
 import { useCart } from '../context/CartContext'
 import './MoodSelector.css'
@@ -292,9 +292,8 @@ const MoodSelector = () => {
                     alt={item.name}
                     className="depth-product-img"
                     loading={isActive ? 'eager' : 'lazy'}
-                    onError={(e) => {
-                      e.currentTarget.src = item.cardImage
-                    }}
+                    onError={(e) => handleImageError(e, item.cardImage || '/images/custom_thenee/herbal-tea-product.jpg')}
+                    decoding="async"
                   />
 
                   {/* Stage shadow underneath bottle */}

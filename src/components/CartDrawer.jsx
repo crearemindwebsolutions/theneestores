@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useCart } from '../context/CartContext'
 import { ImageWithSkeleton } from './Skeleton'
+import { getProductImage } from '../lib/productService'
 import './CartDrawer.css'
 
 const CartDrawer = () => {
@@ -186,10 +187,11 @@ const CartDrawer = () => {
                   <div className="cart-item-card-left">
                     <div className="cart-item-img-box">
                       <ImageWithSkeleton
-                        src={item.cardImage || item.image || item.bottle || '/images/custom_thenee/herbal-tea-product.jpg'}
+                        src={getProductImage(item)}
                         alt={item.name}
                         className="cart-item-card-img"
                         skeletonBorderRadius="8px"
+                        fallbackSrc="/images/custom_thenee/herbal-tea-product.jpg"
                       />
                     </div>
                   </div>

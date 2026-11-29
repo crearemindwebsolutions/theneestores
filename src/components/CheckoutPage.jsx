@@ -6,6 +6,7 @@ import { sendOrderConfirmationEmail, sendAdminOrderAlertEmail } from '../lib/ema
 import { getSavedAddresses, saveAddress, updateAddress } from '../lib/addressService'
 import { getUserDataKey } from '../lib/userScope'
 import { ImageWithSkeleton } from './Skeleton'
+import { getProductImage } from '../lib/productService'
 import './CheckoutPage.css'
 
 const CheckoutPage = ({ onBack, onOpenAccount }) => {
@@ -877,9 +878,10 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
                     <div className="summary-item-row" key={item.id}>
                       <div className="summary-item-img-wrap">
                         <ImageWithSkeleton
-                          src={item.cardImage}
+                          src={getProductImage(item)}
                           alt={item.name}
                           skeletonBorderRadius="6px"
+                          fallbackSrc="/images/custom_thenee/herbal-tea-product.jpg"
                         />
                         <span className="summary-item-qty">{item.quantity}</span>
                       </div>

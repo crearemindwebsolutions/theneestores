@@ -15,7 +15,7 @@ if (typeof ScrollTrigger !== 'undefined' && ScrollTrigger.config) {
 const BG_TRANSITION = { duration: 0.6, ease: 'easeInOut' }
 
 const Hero = ({ onOpenAccount }) => {
-  const { products: productList, getProductImage } = useProducts()
+  const { products: productList, getProductImage, handleImageError } = useProducts()
   const [index, setIndex] = useState(0)
   const heroRef = useRef(null)
   const touchStartX = useRef(null)
@@ -163,22 +163,26 @@ const Hero = ({ onOpenAccount }) => {
                 aria-label="Product image carousel - swipe left or right"
               >
                 <div className="hero-visual-bottle-layer">
-                  {productList.map((p, i) => (
+                  {current && current.id && (
                     <div
-                      key={p.id}
-                      className={`hero-bottle-wrap hero-bottle-wrap--${p.id}`}
-                      style={{ display: i === index ? 'flex' : 'none' }}
+                      key={current.id}
+                      className={`hero-bottle-wrap hero-bottle-wrap--${current.id}`}
+                      style={{ display: 'flex' }}
                     >
                       <motion.img
-                        src={getProductImage(p)}
-                        alt={p.name}
-                        className={`hero-bottle-img hero-bottle-img--${p.id}`}
-                        initial={{ opacity: 0, scale: 0.95 }}
+                        key={current.id}
+                        src={getProductImage(current)}
+                        alt={current.name || 'THENEE Herbal Product'}
+                        className={`hero-bottle-img hero-bottle-img--${current.id}`}
+                        initial={{ opacity: 0.6, scale: 0.98 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.35, ease: 'easeOut' }}
+                        transition={{ duration: 0.28, ease: 'easeOut' }}
+                        onError={(e) => handleImageError(e, '/images/custom_thenee/moringa-powder-product.jpg')}
+                        loading="eager"
+                        decoding="async"
                       />
                     </div>
-                  ))}
+                  )}
                 </div>
               </div>
             </div>
