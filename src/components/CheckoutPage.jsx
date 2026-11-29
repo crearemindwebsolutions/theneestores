@@ -546,7 +546,7 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
               className="footer-crearemind-link"
               title="Visit Creare Mind (opens in new tab)"
             >
-              <span>POWERED BY</span> <strong>CREARE MIND</strong>
+              <span>DEVELOPED BY</span> <strong>CREARE MIND</strong>
             </a>
           </div>
         </footer>
@@ -1113,7 +1113,7 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
             className="footer-crearemind-link"
             title="Visit Creare Mind (opens in new tab)"
           >
-            <span>POWERED BY</span> <strong>CREARE MIND</strong>
+            <span>DEVELOPED BY</span> <strong>CREARE MIND</strong>
           </a>
         </div>
       </footer>

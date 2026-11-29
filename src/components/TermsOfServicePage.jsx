@@ -265,7 +265,7 @@ const TermsOfServicePage = ({ onOpenAccount }) => {
               rel="noopener noreferrer"
               className="legal-crearemind-link"
             >
-              POWERED BY <strong>CREARE MIND</strong>
+              DEVELOPED BY <strong>CREARE MIND</strong>
             </a>
           </div>
         </div>

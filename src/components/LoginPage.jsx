@@ -987,7 +987,7 @@ const LoginPage = ({ onLoginSuccess, onBack, redirectTarget }) => {
         </div>
       </main>
 
-      {/* Powered by Watermark Footer */}
+      {/* Developed by Watermark Footer */}
       <footer className="login-bottom-credits">
         <a
           href="https://www.crearemind.in"
@@ -996,7 +996,7 @@ const LoginPage = ({ onLoginSuccess, onBack, redirectTarget }) => {
           className="footer-crearemind-link"
           title="Visit Creare Mind (opens in new tab)"
         >
-          <span>POWERED BY</span> <strong>CREARE MIND</strong>
+          <span>DEVELOPED BY</span> <strong>CREARE MIND</strong>
         </a>
       </footer>
     </div>

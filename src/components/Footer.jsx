@@ -166,7 +166,7 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* Bottom Bar: Copyright, Legal Links & Made in India & Powered by Creare Mind */}
+      {/* Bottom Bar: Copyright, Legal Links & Made in India & Developed by Creare Mind */}
       <div className="footer-bottom-bar">
         <div className="footer-bottom-bar-inner">
           <div className="footer-bottom-copy-group">
@@ -189,7 +189,7 @@ const Footer = () => {
               className="footer-crearemind-credit"
               title="Visit Creare Mind (opens in new tab)"
             >
-              POWERED BY <strong>CREARE MIND</strong>
+              DEVELOPED BY <strong>CREARE MIND</strong>
             </a>
           </div>
         </div>

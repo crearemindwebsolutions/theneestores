@@ -472,7 +472,7 @@ const ContactPage = ({ onOpenAccount }) => {
               className="contact-crearemind-link"
               title="Visit Creare Mind (opens in new tab)"
             >
-              POWERED BY <strong>CREARE MIND</strong>
+              DEVELOPED BY <strong>CREARE MIND</strong>
             </a>
           </div>
         </div>

@@ -1522,7 +1522,7 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
         </div>
       )}
 
-      {/* Lightweight Powered by Creare Mind Credits (Full Footer not required in Account Page) */}
+      {/* Lightweight Developed by Creare Mind Credits (Full Footer not required in Account Page) */}
       <footer className="account-credits-bar">
         <span>© {new Date().getFullYear()} The Roots Enterprises • Kadayam, Tenkasi</span>
         <span className="account-credits-dot">•</span>
@@ -1533,7 +1533,7 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
           className="account-crearemind-link"
           title="Visit Creare Mind (opens in new tab)"
         >
-          <span>POWERED BY</span> <strong>CREARE MIND</strong>
+          <span>DEVELOPED BY</span> <strong>CREARE MIND</strong>
         </a>
       </footer>
 
