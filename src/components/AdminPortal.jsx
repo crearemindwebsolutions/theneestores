@@ -480,12 +480,6 @@ const AdminPortal = ({ onBack }) => {
     isApproved: true,
   })
 
-  // Green Points Adjustment Modal
-  const [isPointsModalOpen, setIsPointsModalOpen] = useState(false)
-  const [selectedCustomer, setSelectedCustomer] = useState(null)
-  const [pointsDelta, setPointsDelta] = useState(50)
-  const [pointsReason, setPointsReason] = useState('Customer Loyalty Bonus')
-
   // System & Database Storage Telemetry State
   const [telemetry, setTelemetry] = useState(null)
   const [isPingingDb, setIsPingingDb] = useState(false)
@@ -508,8 +502,7 @@ const AdminPortal = ({ onBack }) => {
     isBulkInvoicesModalOpen ||
     isProductModalOpen ||
     isCouponModalOpen ||
-    isReviewModalOpen ||
-    isPointsModalOpen
+    isReviewModalOpen
   )
 
   useEffect(() => {
@@ -5250,71 +5243,7 @@ const AdminPortal = ({ onBack }) => {
       }
 
       {/* ==================================================================== */}
-      {/* MODAL 5: CUSTOMER GREEN POINTS ADJUSTMENT */}
-      {/* ==================================================================== */}
-      {
-        isPointsModalOpen && selectedCustomer && (
-          <div
-            className="admin-modal-backdrop"
-            onClick={() => setIsPointsModalOpen(false)}
-            data-lenis-prevent
-          >
-            <div
-              className="admin-modal-card"
-              onClick={(e) => e.stopPropagation()}
-              data-lenis-prevent
-            >
-              <div className="modal-header">
-                <h3>Adjust Green Rewards: {selectedCustomer.name}</h3>
-                <button type="button" className="btn-close-modal" onClick={() => setIsPointsModalOpen(false)} aria-label="Close"><Icons.close /></button>
-              </div>
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault()
-                  const res = await adminService.updateCustomerPoints(selectedCustomer, pointsDelta, pointsReason)
-                  selectedCustomer.greenPoints = res.newPoints !== undefined ? res.newPoints : (selectedCustomer.greenPoints + Number(pointsDelta))
-                  showToast(`Adjusted Green Points by ${Number(pointsDelta) > 0 ? '+' : ''}${pointsDelta} for ${selectedCustomer.name}!`)
-                  setIsPointsModalOpen(false)
-                  loadStoreData()
-                }}
-                className="modal-form"
-              >
-                <p className="cms-hint">
-                  Patron: <strong>{selectedCustomer.name}</strong> • User ID: <strong>{getNumericUserId(selectedCustomer)}</strong> • Current Wallet: <strong>{selectedCustomer.greenPoints} Points</strong> (₹{Math.floor(selectedCustomer.greenPoints / 2)} credit).
-                </p>
-
-                <div className="admin-input-group">
-                  <label>Points to Add / Deduct (Use - for deduction)</label>
-                  <input
-                    type="number"
-                    value={pointsDelta}
-                    onChange={(e) => setPointsDelta(Number(e.target.value))}
-                    required
-                  />
-                </div>
-
-                <div className="admin-input-group">
-                  <label>Reason / Note for Patron</label>
-                  <input
-                    type="text"
-                    value={pointsReason}
-                    onChange={(e) => setPointsReason(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="modal-actions-row">
-                  <button type="button" className="btn-modal-cancel" onClick={() => setIsPointsModalOpen(false)}>Cancel</button>
-                  <button type="submit" className="admin-action-btn primary">Confirm Points Adjustment</button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )
-      }
-
-      {/* ==================================================================== */}
-      {/* MODAL 6: PERMANENT ORDER DELETE CONFIRMATION */}
+      {/* MODAL 5: PERMANENT ORDER DELETE CONFIRMATION */}
       {/* ==================================================================== */}
       {
         orderToDelete && (

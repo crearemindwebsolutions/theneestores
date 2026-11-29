@@ -152,14 +152,6 @@ export const CartProvider = ({ children }) => {
 
       const resolvedContact = u.phone || u.user_metadata?.phone || savedContact || ''
 
-      let existingPoints = 0
-      try {
-        const savedUser = JSON.parse(localStorage.getItem('thenee_auth_user') || localStorage.getItem('thenee_user') || '{}')
-        if (typeof savedUser?.points === 'number') {
-          existingPoints = savedUser.points
-        }
-      } catch { }
-
       const numericUserId = getNumericUserId(
         u.user_id_number ||
         u.user_metadata?.user_id_number ||
@@ -187,7 +179,6 @@ export const CartProvider = ({ children }) => {
         avatar: u.user_metadata?.avatar_url || u.user_metadata?.picture || '',
         authProvider: u.app_metadata?.provider || 'google',
         joinedDate: new Date(u.created_at || Date.now()).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-        points: existingPoints,
       }
 
       try {

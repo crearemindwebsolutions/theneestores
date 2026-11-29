@@ -185,7 +185,6 @@ export async function verifySignupOtp({ email, otp, otpToken, name, phone, passw
     email: cleanEmail,
     phone: fullPhone,
     passwordHash,
-    points: 100,
     joinedDate: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
   }
 
@@ -207,7 +206,6 @@ export async function verifySignupOtp({ email, otp, otpToken, name, phone, passw
       name: newUser.name,
       email: newUser.email,
       contact: newUser.phone,
-      points: newUser.points,
       joinedDate: newUser.joinedDate,
     },
     message: 'Signup completed successfully!',
@@ -267,7 +265,6 @@ export async function signInWithEmailPassword({ email, password }) {
             name: fullName,
             email: cleanEmail,
             contact: phone || existing.phone || '',
-            points: existing.points || 100,
             joinedDate: new Date(u.created_at || Date.now()).toLocaleDateString('en-US', {
               month: 'short',
               year: 'numeric',
@@ -307,7 +304,6 @@ export async function signInWithEmailPassword({ email, password }) {
           name: existingUser.name,
           email: existingUser.email,
           contact: existingUser.phone || '',
-          points: existingUser.points || 100,
           joinedDate: existingUser.joinedDate || 'Member',
           hasPassword: true,
         },

@@ -691,14 +691,14 @@
   border: 1.5px solid #D6EDE0;
 }
 
-.bento-card-rewards {
-  background: #FDF9F0;
-  border: 1.5px solid #F4E8CE;
+.bento-card-addresses {
+  background: #F4F8FA;
+  border: 1.5px solid #D6E6ED;
 }
 
-/* Row 2: 4 Equal Utility Cards */
+/* Row 2: 3 Equal Utility Cards */
 .bento-card-utility {
-  grid-column: span 3;
+  grid-column: span 4;
   background: #FFFFFF;
   border: 1.5px solid #EBECE8;
   padding: 24px 22px;
@@ -802,12 +802,6 @@
   background: #E4F5EB;
   color: #1E7A3E;
   border: 1px solid #C6EBD3;
-}
-
-.bento-icon-rewards {
-  background: #FEF4DF;
-  color: #B58838;
-  border: 1px solid #FCE3AD;
 }
 
 .bento-icon-blue {
@@ -955,37 +949,6 @@
   transform: translateX(4px);
 }
 
-/* Featured Rewards Meter Strip */
-.bento-rewards-meter-strip {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid #EFE4CA;
-}
-
-.meter-label-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.76rem;
-  color: #786025;
-  font-weight: 600;
-  margin-bottom: 6px;
-}
-
-.meter-progress-bar {
-  height: 7px;
-  background: #EDE4D0;
-  border-radius: 999px;
-  overflow: hidden;
-  margin-bottom: 12px;
-}
-
-.meter-progress-fill {
-  height: 100%;
-  background: #B28738;
-  border-radius: 999px;
-}
-
 /* Utility Card Footer */
 .bento-card-footer {
   margin-top: auto;
@@ -1016,11 +979,11 @@
   .bento-card-orders {
     grid-column: span 6;
   }
-  .bento-card-rewards {
+  .bento-card-addresses {
     grid-column: span 6;
   }
   .bento-card-utility {
-    grid-column: span 3;
+    grid-column: span 4;
   }
   .bento-card-admin {
     grid-column: span 6;
@@ -1276,21 +1239,6 @@
 .account-nav-item.is-active .nav-item-badge {
   background: rgba(255, 255, 255, 0.25);
   color: #FFFFFF;
-}
-
-.nav-points-chip {
-  margin-left: auto;
-  font-size: 0.68rem;
-  font-weight: 800;
-  background: #FFF8E1;
-  color: #B28738;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.account-nav-item.is-active .nav-points-chip {
-  background: #FFFFFF;
-  color: #31543A;
 }
 
 .nav-item-admin-badge {
@@ -2124,66 +2072,6 @@
   justify-content: flex-end;
   gap: 10px;
   margin-top: 10px;
-}
-
-/* --------------------------------------------------------------------------
-   Rewards Tab
-   -------------------------------------------------------------------------- */
-.rewards-wallet-card {
-  background: linear-gradient(135deg, #31543A, #243E2B);
-  color: #FFFFFF;
-  border-radius: 20px;
-  padding: 28px 32px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-shadow: 0 10px 30px rgba(49, 84, 58, 0.25);
-}
-
-.wallet-badge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.2);
-  padding: 3px 10px;
-  border-radius: 999px;
-  display: inline-block;
-  margin-bottom: 8px;
-}
-
-.wallet-points-val {
-  font-size: 2.2rem;
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-.pts-label {
-  font-size: 1.1rem;
-  font-weight: 600;
-  opacity: 0.85;
-}
-
-.wallet-worth {
-  font-size: 0.85rem;
-  margin: 6px 0 0;
-  opacity: 0.9;
-}
-
-.btn-redeem-wallet {
-  background: var(--color-accent, #B28738);
-  color: #FFFFFF;
-  font-weight: 700;
-  font-size: 0.92rem;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 999px;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-  transition: all 0.2s ease;
-}
-
-.btn-redeem-wallet:hover {
-  background: #C49742;
-  transform: translateY(-2px);
 }
 
 .coupons-grid {
@@ -3284,26 +3172,6 @@
   .form-group-row {
     grid-template-columns: 1fr;
     gap: 10px;
-  }
-
-  /* Rewards Tab */
-  .rewards-wallet-card {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 18px 16px;
-    border-radius: 16px;
-    gap: 14px;
-  }
-
-  .wallet-points-val {
-    font-size: 1.8rem;
-  }
-
-  .btn-redeem-wallet {
-    width: 100%;
-    text-align: center;
-    padding: 10px 16px;
-    font-size: 0.84rem;
   }
 
   .coupons-grid {

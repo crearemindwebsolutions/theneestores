@@ -2270,16 +2270,6 @@
   white-space: nowrap;
 }
 
-.green-points-badge {
-  background: #EAF3E6;
-  border: 1px solid #CADCBE;
-  color: #123223;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 700;
-}
-
 /* ==========================================================================
    TAB 3: PRODUCTS & CATALOG CMS GRID
    ========================================================================== */

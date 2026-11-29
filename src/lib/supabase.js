@@ -1103,7 +1103,6 @@ export const adminService = {
         totalSpent: 0,
         city: (p.addresses && p.addresses[0]?.city) || p.city || '',
         lastOrderDate: p.created_at || p.createdAt,
-        greenPoints: Number(p.greenPoints || p.reward_points) || 100,
       })
     })
 
@@ -1133,7 +1132,6 @@ export const adminService = {
           totalSpent: 0,
           city: lr.city || '',
           lastOrderDate: createdAt,
-          greenPoints: Number(lr.points) || 100,
         })
       } else {
         const existing = customerMap.get(key)
@@ -1171,7 +1169,6 @@ export const adminService = {
             totalSpent: 0,
             city: currentAuthUser.city || '',
             lastOrderDate: new Date().toISOString(),
-            greenPoints: Number(currentAuthUser.points) || 100,
           })
         } else {
           const existing = customerMap.get(key)
@@ -1214,7 +1211,6 @@ export const adminService = {
           totalSpent: amount,
           city: orderCity,
           lastOrderDate: o.created_at,
-          greenPoints: Math.floor(amount / 10),
         })
       } else {
         const cust = customerMap.get(key)
@@ -1243,30 +1239,9 @@ export const adminService = {
     return { data: result, error: null }
   },
 
-  // Update customer reward points in Supabase profile and local storage
-  async updateCustomerPoints(customer, pointsDelta, reason = 'Admin Adjustment') {
-    const newTotal = Math.max(0, (Number(customer.greenPoints) || 0) + Number(pointsDelta))
-    if (isSupabaseConfigured && supabase && customer.id && !customer.id.startsWith('cust-')) {
-      try {
-        await supabase
-          .from('profiles')
-          .update({ reward_points: newTotal })
-          .eq('id', customer.id)
-      } catch (err) {
-        console.warn('Supabase update reward points error:', err)
-      }
-    }
-    // Update local profile if it matches current signed-in user
-    try {
-      const currentUser = JSON.parse(localStorage.getItem('thenee_user_profile') || '{}')
-      if (currentUser && (currentUser.id === customer.id || currentUser.email === customer.email)) {
-        currentUser.reward_points = newTotal
-        localStorage.setItem('thenee_user_profile', JSON.stringify(currentUser))
-        window.dispatchEvent(new Event('storage'))
-      }
-    } catch { }
-
-    return { success: true, newPoints: newTotal }
+  // Customer point updates (points system removed)
+  async updateCustomerPoints() {
+    return { success: true }
   },
 
   // Update customer role (admin / customer / staff)
@@ -1832,7 +1807,7 @@ export const databaseService = {
         id: 'profiles',
         name: 'public.profiles',
         displayName: 'Patron Accounts & Customer Base',
-        description: 'Customer profiles, unique 8-digit user IDs, account roles (admin/customer), saved addresses, and green reward wallets.',
+        description: 'Customer profiles, unique 8-digit user IDs, account roles (admin/customer), and saved delivery addresses.',
         status: statusOverrides['profiles'] || 'active',
         recordsCount: profRes.count,
         isLiveConnected: profRes.live,

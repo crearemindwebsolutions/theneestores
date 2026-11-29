@@ -17,7 +17,6 @@ const COUPONS = []
 const TAB_TITLES = {
   orders: 'My Orders & Consignments',
   addresses: 'Saved Delivery Addresses',
-  rewards: 'Green Rewards & Coupons',
   wishlist: 'My Herbal Wishlist',
   wellness: 'Wellness Health & Rural Impact',
   profile: 'Profile & Preferences',
@@ -103,7 +102,6 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
       contact: '',
       email: '',
       joinedDate: 'Nov 2026',
-      points: 0,
       language: 'English',
       healthGoals: ['Blood Sugar Control', 'Internal Body Cooling', 'Gut Health'],
     }
@@ -138,7 +136,6 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
                 ...prev,
                 ...profile,
                 name: profile.full_name || prev.name,
-                points: profile.reward_points ?? profile.green_points ?? prev.points ?? 0,
               }))
             }
           }
@@ -514,18 +511,6 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
     (o) => o.status === 'Out for Delivery' || o.status === 'In Transit' || o.status === 'Order Confirmed' || o.status === 'Processing'
   ).length
 
-  // Live reward calculations
-  const userPts = typeof user.points === 'number' ? user.points : 0
-  const creditRupees = Math.floor(userPts / 2)
-  let nextTierTarget = 250
-  if (userPts >= 500) nextTierTarget = 1000
-  else if (userPts >= 250) nextTierTarget = 500
-  else if (userPts >= 100) nextTierTarget = 250
-  else nextTierTarget = 100
-
-  const ptsNeeded = Math.max(0, nextTierTarget - userPts)
-  const milestonePercent = Math.min(100, Math.round((userPts / nextTierTarget) * 100))
-
   return (
     <div className="account-page">
       {/* Top Navbar */}
@@ -653,14 +638,14 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
             </div>
 
             <div className="profile-hub-metrics-strip">
-              {/* Stat 1: Green Points */}
-              <div className="hub-stat-item" onClick={() => navigateTab('rewards')} title="View Green Rewards & Coupons">
+              {/* Stat 1: Saved Addresses */}
+              <div className="hub-stat-item" onClick={() => navigateTab('addresses')} title="View Saved Delivery Addresses">
                 <div className="hub-stat-top-row">
-                  <span className="hub-stat-val">{userPts}</span>
-                  <span className="hub-stat-unit">PTS</span>
+                  <span className="hub-stat-val">{addresses.length || 0}</span>
+                  <span className="hub-stat-unit">{addresses.length === 1 ? 'ADDR' : 'ADDRS'}</span>
                 </div>
-                <span className="hub-stat-lbl">Green Points (₹{creditRupees})</span>
-                <span className="hub-stat-action">Redeem →</span>
+                <span className="hub-stat-lbl">Saved Addresses</span>
+                <span className="hub-stat-action">Manage →</span>
               </div>
 
               {/* Stat 2: Active Orders */}
@@ -689,7 +674,7 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
           <div className="profile-hub-section-header">
             <span className="hub-section-eyebrow">WELLNESS & ACCOUNT PORTAL</span>
             <h3>Account Dashboard & Services</h3>
-            <p>Manage your village-direct herbal orders, reward wallet, delivery destinations, and community impact:</p>
+            <p>Manage your village-direct herbal orders, delivery destinations, and community impact:</p>
           </div>
 
           {/* Modern Exact Bento Grid */}
@@ -742,61 +727,42 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
               </div>
             </div>
 
-            {/* BENTO 2: Green Rewards & Herbal Wallet (Right Card) */}
-            <div className="bento-card bento-card-featured bento-card-rewards" onClick={() => navigateTab('rewards')}>
+            {/* BENTO 2: Saved Delivery Addresses (Right Featured Card) */}
+            <div className="bento-card bento-card-featured bento-card-addresses" onClick={() => navigateTab('addresses')}>
               <div className="bento-card-header">
-                <div className="bento-icon-box bento-icon-rewards">
+                <div className="bento-icon-box bento-icon-blue">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
                   </svg>
                 </div>
                 <div className="bento-badge-group">
-                  <span className="bento-badge-pill pill-gold-glint">
-                    🌿 {userPts} pts
+                  <span className="bento-badge-pill pill-subtle">
+                    {addresses.length || 0} Saved
                   </span>
                 </div>
               </div>
 
               <div className="bento-card-body">
-                <h4>Green Rewards & Wallet</h4>
-                <p>Earn 1 point per ₹10 spent. Instant redeemable credit of ₹{creditRupees} at checkout.</p>
+                <h4>Saved Delivery Addresses</h4>
+                <p>Doorstep shipping destinations, delivery contacts, and PIN codes across India for express consignment dispatch.</p>
               </div>
 
-              <div className="bento-rewards-meter-strip">
-                <div className="meter-label-row">
-                  <span>Next Milestone ({milestonePercent}%)</span>
-                  <strong>{ptsNeeded > 0 ? `${ptsNeeded} pts to ₹${Math.floor(nextTierTarget / 2)} Voucher` : 'Voucher Ready!'}</strong>
+              <div className="bento-orders-preview-strip">
+                <div className="bento-preview-tag">
+                  <span className="preview-label">PRIMARY DESTINATION</span>
+                  <span className="preview-val">
+                    {addresses.length > 0
+                      ? `${addresses[0].city || 'Tenkasi'}, ${addresses[0].pincode || ''}`
+                      : 'No Address Saved Yet'}
+                  </span>
                 </div>
-                <div className="meter-progress-bar">
-                  <div className="meter-progress-fill" style={{ width: `${milestonePercent}%` }} />
-                </div>
-                <span className="bento-action-link">Redeem Points & Coupons →</span>
+                <span className="bento-action-link">{addresses.length > 0 ? 'Manage Addresses →' : 'Add New Address →'}</span>
               </div>
             </div>
 
-            {/* ROW 2: CORE FOUR UTILITY TILES */}
-            {/* BENTO 3: Saved Delivery Addresses */}
-            <div className="bento-card bento-card-utility" onClick={() => navigateTab('addresses')}>
-              <div className="bento-card-header">
-                <div className="bento-icon-box bento-icon-blue">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                </div>
-                <span className="bento-badge-pill pill-subtle">{addresses.length || 0} Saved</span>
-              </div>
-              <div className="bento-card-body">
-                <h4>Saved Addresses</h4>
-                <p>Doorstep shipping destinations, delivery contacts, and PIN codes across India.</p>
-              </div>
-              <div className="bento-card-footer">
-                <span className="bento-simple-link">Manage Addresses →</span>
-              </div>
-            </div>
-
-            {/* BENTO 4: Herbal Wishlist */}
+            {/* ROW 2: CORE THREE UTILITY TILES */}
+            {/* BENTO 3: Herbal Wishlist */}
             <div className="bento-card bento-card-utility" onClick={() => navigateTab('wishlist')}>
               <div className="bento-card-header">
                 <div className="bento-icon-box bento-icon-rose">
@@ -1251,79 +1217,7 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
             </div>
           )}
 
-          {/* SUBPAGE 3: REWARDS */}
-          {activeTab === 'rewards' && (
-            <div className="subpage-content-box">
-              <div className="rewards-wallet-card">
-                <div className="wallet-left">
-                  <span className="wallet-badge">🌿 Active Balance</span>
-                  <div className="wallet-points-val">{userPts} <span className="pts-label">Green Points</span></div>
-                  <p className="wallet-worth">Cash value: <strong>₹{creditRupees}.00</strong> (Redeemable at Checkout)</p>
-                </div>
-                <div className="wallet-right">
-                  <button
-                    className="btn-redeem-wallet"
-                    onClick={() => {
-                      onBack()
-                      showToast(`₹${creditRupees} credit ready to use at checkout!`)
-                    }}
-                  >
-                    Shop & Redeem Points →
-                  </button>
-                </div>
-              </div>
-
-              <div className="content-section">
-                <h3>Active Herbal Vouchers & Coupons</h3>
-                {COUPONS.length === 0 ? (
-                  <div className="empty-state-card" style={{ padding: '32px 20px', textAlign: 'center', background: '#FAFAFA', borderRadius: '14px', border: '1px dashed #D0DDD0' }}>
-                    <div style={{ fontSize: '2.2rem', marginBottom: '8px' }}>🎟️</div>
-                    <h4 style={{ fontSize: '1rem', color: '#1B3524', marginBottom: '4px' }}>No active coupon vouchers right now</h4>
-                    <p style={{ color: '#5C6E60', fontSize: '0.82rem', maxWidth: '360px', margin: '0 auto' }}>
-                      Seasonal discounts, festive voucher codes, and special promotions will appear here when announced.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="coupons-grid">
-                    {COUPONS.map((c) => (
-                      <div className="coupon-card" key={c.code}>
-                        <div className="coupon-left">
-                          <span className="coupon-discount">{c.discount}</span>
-                          <strong className="coupon-code-pill">{c.code}</strong>
-                          <p className="coupon-desc">{c.desc}</p>
-                        </div>
-                        <button
-                          className={`btn-copy-code ${copiedCoupon === c.code ? 'copied' : ''}`}
-                          onClick={() => handleCopyCoupon(c.code)}
-                        >
-                          {copiedCoupon === c.code ? '✓ Copied!' : 'Copy Code'}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="referral-banner">
-                <div>
-                  <h4>Gift Health to Friends & Family</h4>
-                  <p>Share your personal link. When a friend places their first herbal tea order, both of you receive <strong>100 Green Points</strong>!</p>
-                </div>
-                <button
-                  className="btn-referral-copy"
-                  onClick={() => {
-                    const refCode = `THN-${(user.name || 'MEMBER').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 8) || 'MEMBER'}`
-                    navigator.clipboard.writeText(`https://thenee-enterprises.vercel.app/ref?code=${refCode}`)
-                    showToast('Referral link copied to clipboard!')
-                  }}
-                >
-                  🔗 Copy Referral Link
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* SUBPAGE 4: WISHLIST */}
+          {/* SUBPAGE 3: WISHLIST */}
           {activeTab === 'wishlist' && (
             <div className="subpage-content-box">
               {wishlist.length === 0 ? (
