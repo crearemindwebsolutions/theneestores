@@ -99,7 +99,7 @@ export default async function handler(req, res) {
     }
 
     // 2. Verify Razorpay Payment Signature
-    if (action === 'verify-signature') {
+    if (action === 'verify-signature' || action === 'verify-payment') {
       if (!razorpay_payment_id) {
         return res.status(400).json({ error: 'Missing razorpay_payment_id' })
       }

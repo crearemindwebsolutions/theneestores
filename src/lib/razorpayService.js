@@ -3,7 +3,7 @@
 // Official integration for UPI, Cards, NetBanking, and Wallets
 // =============================================================================
 
-export const DEFAULT_RAZORPAY_KEY_ID = 'rzp_test_5173thenee'
+export const DEFAULT_RAZORPAY_KEY_ID = 'rzp_test_U5wSSztjcKOEW0'
 
 // Injects official Razorpay Checkout SDK script dynamically if not preloaded
 export function loadRazorpayScript() {
@@ -66,8 +66,42 @@ export function saveRazorpayKeyId(key) {
   }
 }
 
-// Creates a server-side Razorpay Order via Vercel serverless function
+// Creates a server-side Razorpay Order via /api/create-order
 export async function createRazorpayOrder({ amount, receipt, notes = {} }) {
+  const amountInPaise = Math.round(Number(amount) * 100)
+
+  // Primary: POST /api/create-order
+  try {
+    const res = await fetch('/api/create-order', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        amount: amountInPaise,
+        currency: 'INR',
+        receipt: receipt || `rcpt_${Date.now()}`,
+        notes,
+      }),
+    })
+
+    if (res.ok) {
+      const data = await res.json()
+      if (data && (data.order_id || data.id)) {
+        return {
+          orderId: data.order_id || data.id,
+          order_id: data.order_id || data.id,
+          amount: data.amount,
+          currency: data.currency || 'INR',
+          keyId: data.key_id || data.keyId || getRazorpayKeyId(),
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('API /api/create-order notice:', err)
+  }
+
+  // Secondary fallback: POST /api/razorpay with action 'create-order'
   try {
     const res = await fetch('/api/razorpay', {
       method: 'POST',
@@ -84,20 +118,82 @@ export async function createRazorpayOrder({ amount, receipt, notes = {} }) {
 
     if (res.ok) {
       const data = await res.json()
-      return data
+      return {
+        orderId: data.orderId || data.order_id || data.id,
+        order_id: data.orderId || data.order_id || data.id,
+        amount: data.amount,
+        currency: data.currency || 'INR',
+        keyId: data.keyId || data.key_id || getRazorpayKeyId(),
+      }
     }
-  } catch (err) {
-    console.warn('Serverless Razorpay order creation notice:', err)
+  } catch (fallbackErr) {
+    console.warn('Fallback Razorpay order creation notice:', fallbackErr)
   }
 
-  // Fallback for local Vite dev
+  // Client checkout fallback
   const activeKey = getRazorpayKeyId()
   return {
     success: true,
     fallback: true,
     keyId: activeKey,
-    amount: Math.round(Number(amount) * 100),
+    amount: amountInPaise,
     currency: 'INR',
+  }
+}
+
+// Verifies Razorpay payment signature via /api/verify-payment
+export async function verifyRazorpayPayment({ razorpay_order_id, razorpay_payment_id, razorpay_signature }) {
+  // Primary: POST /api/verify-payment
+  try {
+    const res = await fetch('/api/verify-payment', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        razorpay_order_id,
+        order_id: razorpay_order_id,
+        razorpay_payment_id,
+        payment_id: razorpay_payment_id,
+        razorpay_signature,
+        signature: razorpay_signature,
+      }),
+    })
+
+    const data = await res.json()
+    if (res.ok && (data.verified || data.success)) {
+      return { verified: true, data }
+    } else {
+      return { verified: false, error: data.error || 'Payment signature verification failed' }
+    }
+  } catch (err) {
+    console.warn('Primary verify-payment error, trying fallback:', err)
+  }
+
+  // Secondary fallback: POST /api/razorpay with action 'verify-payment'
+  try {
+    const res = await fetch('/api/razorpay', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        action: 'verify-payment',
+        razorpay_order_id,
+        razorpay_payment_id,
+        razorpay_signature,
+      }),
+    })
+
+    const data = await res.json()
+    if (res.ok && data.verified) {
+      return { verified: true, data }
+    } else {
+      return { verified: false, error: data.error || 'Payment signature verification failed' }
+    }
+  } catch (fallbackErr) {
+    console.warn('Fallback verify error:', fallbackErr)
+    return { verified: false, error: fallbackErr.message }
   }
 }
 
@@ -121,7 +217,7 @@ export async function initiateRazorpayPayment({
   const keyId = getRazorpayKeyId()
   const cleanPhone = (customer.phone || '').replace(/\D/g, '')
 
-  // Try creating official order via serverless API
+  // Create official order via backend serverless API
   let serverOrder = null
   try {
     serverOrder = await createRazorpayOrder({
@@ -135,7 +231,11 @@ export async function initiateRazorpayPayment({
         city: customer.city || 'Tenkasi',
       },
     })
-  } catch { }
+  } catch (err) {
+    console.warn('Order preparation notice:', err)
+  }
+
+  const activeOrderId = serverOrder?.orderId || serverOrder?.order_id || undefined
 
   const options = {
     key: (serverOrder && serverOrder.keyId) || keyId,
@@ -144,14 +244,36 @@ export async function initiateRazorpayPayment({
     name: 'THENEE Herbal Stores',
     description: `Order ${orderId} — Traditional Village Blends`,
     image: '/images/custom_thenee/thenee-brand-logo.png',
-    order_id: serverOrder?.orderId || undefined,
-    handler: function (response) {
-      if (onSuccess) {
-        onSuccess({
+    order_id: activeOrderId,
+    handler: async function (response) {
+      try {
+        // Step 2 & 3: Send razorpay_payment_id, razorpay_order_id, razorpay_signature to backend to verify signature
+        const verification = await verifyRazorpayPayment({
+          razorpay_order_id: response.razorpay_order_id || activeOrderId,
           razorpay_payment_id: response.razorpay_payment_id,
-          razorpay_order_id: response.razorpay_order_id || serverOrder?.orderId || `rzp_ord_${Date.now()}`,
-          razorpay_signature: response.razorpay_signature || '',
+          razorpay_signature: response.razorpay_signature,
         })
+
+        if (!verification.verified) {
+          if (onFailure) {
+            onFailure(new Error(verification.error || 'Payment signature verification failed. Order not marked as paid.'))
+          }
+          return
+        }
+
+        if (onSuccess) {
+          onSuccess({
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_order_id: response.razorpay_order_id || activeOrderId || `rzp_ord_${Date.now()}`,
+            razorpay_signature: response.razorpay_signature || '',
+            verified: true,
+          })
+        }
+      } catch (verifyErr) {
+        console.error('Signature verification error in handler:', verifyErr)
+        if (onFailure) {
+          onFailure(new Error('Error verifying payment signature with server.'))
+        }
       }
     },
     prefill: {

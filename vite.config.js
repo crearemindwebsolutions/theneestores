@@ -23,7 +23,14 @@ function localApiMiddlewarePlugin() {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = req.url || ''
-        if (url.startsWith('/api/auth') || url.startsWith('/api/send-email') || url.startsWith('/api/admin')) {
+        if (
+          url.startsWith('/api/auth') ||
+          url.startsWith('/api/send-email') ||
+          url.startsWith('/api/admin') ||
+          url.startsWith('/api/create-order') ||
+          url.startsWith('/api/verify-payment') ||
+          url.startsWith('/api/razorpay')
+        ) {
           let body = ''
           req.on('data', (chunk) => {
             body += chunk
@@ -40,7 +47,16 @@ function localApiMiddlewarePlugin() {
                 this.end(JSON.stringify(data))
               }
 
-              if (url.startsWith('/api/auth')) {
+              if (url.startsWith('/api/create-order')) {
+                const { default: createOrderHandler } = await import('./api/create-order.js')
+                await createOrderHandler(req, res)
+              } else if (url.startsWith('/api/verify-payment')) {
+                const { default: verifyPaymentHandler } = await import('./api/verify-payment.js')
+                await verifyPaymentHandler(req, res)
+              } else if (url.startsWith('/api/razorpay')) {
+                const { default: razorpayHandler } = await import('./api/razorpay.js')
+                await razorpayHandler(req, res)
+              } else if (url.startsWith('/api/auth')) {
                 const { default: authHandler } = await import('./api/auth.js')
                 await authHandler(req, res)
               } else if (url.startsWith('/api/send-email')) {
