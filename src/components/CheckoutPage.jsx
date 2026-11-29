@@ -8,7 +8,7 @@ import { getUserDataKey } from '../lib/userScope'
 import { ImageWithSkeleton } from './Skeleton'
 import { getProductImage } from '../lib/productService'
 import { initiateRazorpayPayment, getRazorpayKeyId } from '../lib/razorpayService'
-import { openOfficialTaxInvoice } from '../lib/orderExportHelper'
+import { openOfficialTaxInvoice, getUniqueInvoiceNumber } from '../lib/orderExportHelper'
 import './CheckoutPage.css'
 
 const CheckoutPage = ({ onBack, onOpenAccount }) => {
@@ -282,9 +282,15 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
       console.warn('Address auto-save notice:', saveErr)
     }
 
-    const orderId = `#THN-${Math.floor(80000 + Math.random() * 19000)}`
-    const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-    const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+    const now = new Date()
+    const orderId = `#THN-${Math.floor(100000 + Math.random() * 900000)}`
+    const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+    const invoiceNumber = getUniqueInvoiceNumber({
+      order_number: orderId,
+      id: orderId,
+      created_at: now.toISOString(),
+    })
 
     const orderItems = cartItems.map((item) => ({
       name: `${item.name}${item.volume ? ` (${item.volume})` : ''}`,
@@ -309,6 +315,7 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
       phone: shippingForm.phone,
       alt_mobile: shippingForm.alt_mobile,
       email: shippingForm.email || currentUser?.email || '',
+      invoice_number: invoiceNumber,
       line1: shippingForm.line1,
       line2: shippingForm.line2,
       street: shippingForm.line1,
@@ -339,6 +346,8 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
 
           const newOrder = {
             id: orderId,
+            order_number: orderId,
+            invoice_number: invoiceNumber,
             date: dateStr,
             items: orderItems,
             total: grandTotal,
@@ -363,6 +372,7 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
             email: shippingForm.email || currentUser?.email || '',
             shipping_address: {
               ...shippingAddressPayload,
+              invoice_number: invoiceNumber,
               razorpay_payment_id: razorpayPaymentId,
               razorpay_order_id: razorpayOrderId,
             },
@@ -381,6 +391,7 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
               order_number: orderId,
               order_id: orderId,
               id: orderId,
+              invoice_number: invoiceNumber,
               customer_name: shippingForm.name,
               customer_phone: shippingForm.phone,
               customer_email: shippingForm.email || currentUser?.email || '',
@@ -601,6 +612,12 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
               <div className="success-detail-row">
                 <span className="detail-label">Order Number:</span>
                 <strong className="detail-value order-highlight-id">{confirmedOrder.id}</strong>
+              </div>
+              <div className="success-detail-row">
+                <span className="detail-label">Tax Invoice No:</span>
+                <span className="detail-value" style={{ fontWeight: 700, color: '#1B4D3E', letterSpacing: '0.5px' }}>
+                  {getUniqueInvoiceNumber(confirmedOrder)}
+                </span>
               </div>
               <div className="success-detail-row">
                 <span className="detail-label">Payment Method:</span>

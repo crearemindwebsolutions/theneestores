@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
-import { getNumericUserId, attachNumericUserId } from './userIdHelper'
-import { getUserDataKey } from './userScope'
+import { getNumericUserId, attachNumericUserId } from './userIdHelper.js'
+import { getUserDataKey } from './userScope.js'
 
 export { getNumericUserId, attachNumericUserId }
 
@@ -369,6 +369,9 @@ export const orderService = {
     if (payload.razorpay_order_id) shipping.razorpay_order_id = payload.razorpay_order_id
     if (payload.razorpay_payment_id) shipping.razorpay_payment_id = payload.razorpay_payment_id
 
+    const invoiceNum = payload.invoice_number || shipping.invoice_number || null
+    if (invoiceNum) shipping.invoice_number = invoiceNum
+
     // Clean payload for Supabase database (only columns that exist in the DB table)
     const dbPayload = {
       order_number: payload.order_number || payload.order_id || payload.id,
@@ -394,6 +397,7 @@ export const orderService = {
     // Complete in-memory/local order representation (includes client numeric user id)
     const fullOrder = {
       ...dbPayload,
+      invoice_number: invoiceNum || shipping.invoice_number || '',
       razorpay_order_id: payload.razorpay_order_id || '',
       razorpay_payment_id: payload.razorpay_payment_id || '',
       user_id_number: getNumericUserId(payload.user_id_number || payload.user_id || payload.customer_phone || payload.customer_email || 'patron'),

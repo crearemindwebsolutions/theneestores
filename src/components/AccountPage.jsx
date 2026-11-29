@@ -8,7 +8,7 @@ import { sendOrderStatusUpdateEmail } from '../lib/emailService'
 import { getSavedAddresses, saveAddress, updateAddress, deleteAddress, setDefaultAddress } from '../lib/addressService'
 import { getUserDataKey } from '../lib/userScope'
 import { SkeletonOrderCard, ImageWithSkeleton } from './Skeleton'
-import { openOfficialTaxInvoice } from '../lib/orderExportHelper'
+import { openOfficialTaxInvoice, getUniqueInvoiceNumber } from '../lib/orderExportHelper'
 import LoginPage from './LoginPage'
 import './AccountPage.css'
 
@@ -907,6 +907,9 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
                         <div>
                           <span className="order-card-id">{order.id}</span>
                           <span className="order-card-date">Ordered on {order.date}</span>
+                          <span style={{ fontSize: '0.78rem', color: '#1B4D3E', fontWeight: 600, display: 'block', marginTop: '2px' }}>
+                            Tax Invoice: {getUniqueInvoiceNumber(order)}
+                          </span>
                         </div>
                         <div className="order-card-status-wrap">
                           <span className={`order-status-badge ${

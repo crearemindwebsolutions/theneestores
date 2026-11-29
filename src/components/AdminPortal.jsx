@@ -9,6 +9,7 @@ import {
   openOrdersStatusReport,
   openBulkInvoicesSheet,
   openOfficialTaxInvoice,
+  getUniqueInvoiceNumber,
 } from '../lib/orderExportHelper'
 import { analyticsService } from '../lib/analyticsService'
 import { useCart } from '../context/CartContext'
@@ -4628,7 +4629,10 @@ const AdminPortal = ({ onBack }) => {
                   </div>
                   <div className="inv-badge-box">
                     <strong>TAX INVOICE</strong>
-                    <span>#{invoiceOrder.order_number || invoiceOrder.id}</span>
+                    <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1B4D3E', letterSpacing: '0.5px' }}>
+                      {getUniqueInvoiceNumber(invoiceOrder)}
+                    </span>
+                    <small>Order Ref: #{invoiceOrder.order_number || invoiceOrder.id}</small>
                     <small>Date: {new Date(invoiceOrder.created_at || Date.now()).toLocaleDateString('en-IN')}</small>
                   </div>
                 </div>
