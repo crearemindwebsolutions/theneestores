@@ -8,6 +8,7 @@ import {
   openSingleOrderDetailSheet,
   openOrdersStatusReport,
   openBulkInvoicesSheet,
+  openOfficialTaxInvoice,
 } from '../lib/orderExportHelper'
 import { analyticsService } from '../lib/analyticsService'
 import { useCart } from '../context/CartContext'
@@ -1061,8 +1062,9 @@ const AdminPortal = ({ onBack }) => {
   }
 
   const handlePrintInvoice = (order) => {
-    setInvoiceOrder(order)
-    setIsInvoiceModalOpen(true)
+    if (order) {
+      openOfficialTaxInvoice(order)
+    }
   }
 
   const handleExportCsv = () => {
@@ -4608,7 +4610,7 @@ const AdminPortal = ({ onBack }) => {
               <div className="modal-header no-print">
                 <h3>Official Tax Invoice & Dispatch Slip</h3>
                 <div className="header-print-actions">
-                  <button type="button" className="btn-print-slip" onClick={() => window.print()}><Icons.printer /> Print Invoice</button>
+                  <button type="button" className="btn-print-slip" onClick={() => openOfficialTaxInvoice(invoiceOrder)}><Icons.printer /> Print / Save PDF</button>
                   <button type="button" className="btn-close-modal" onClick={() => setIsInvoiceModalOpen(false)} aria-label="Close"><Icons.close /></button>
                 </div>
               </div>
@@ -4643,10 +4645,19 @@ const AdminPortal = ({ onBack }) => {
                   <div className="inv-party-box">
                     <strong>Consignee (Customer):</strong>
                     <p>
-                      <strong>{invoiceOrder.customer_name}</strong><br />
-                      {invoiceOrder.shipping_address}<br />
-                      {invoiceOrder.shipping_city}, {invoiceOrder.shipping_state} - {invoiceOrder.shipping_pincode}<br />
-                      Phone: {invoiceOrder.customer_phone}
+                      <strong>{invoiceOrder.customer_name || invoiceOrder.recipient || (typeof invoiceOrder.shipping_address === 'object' && invoiceOrder.shipping_address ? (invoiceOrder.shipping_address.recipient || invoiceOrder.shipping_address.name) : 'Customer')}</strong><br />
+                      {typeof invoiceOrder.shipping_address === 'object' && invoiceOrder.shipping_address !== null ? (
+                        <>
+                          {invoiceOrder.shipping_address.line1 || invoiceOrder.shipping_address.street || invoiceOrder.shipping_address.address || ''} {invoiceOrder.shipping_address.line2 || invoiceOrder.shipping_address.area || ''}<br />
+                          {invoiceOrder.shipping_address.city || invoiceOrder.shipping_city || ''}, {invoiceOrder.shipping_address.state || invoiceOrder.shipping_state || ''} - {invoiceOrder.shipping_address.pincode || invoiceOrder.shipping_pincode || ''}
+                        </>
+                      ) : (
+                        <>
+                          {invoiceOrder.shipping_address || invoiceOrder.address || 'Standard Address'}<br />
+                          {invoiceOrder.shipping_city ? `${invoiceOrder.shipping_city}, ` : ''}{invoiceOrder.shipping_state || ''} - {invoiceOrder.shipping_pincode || ''}
+                        </>
+                      )}<br />
+                      Phone: {invoiceOrder.customer_phone || invoiceOrder.phone || (typeof invoiceOrder.shipping_address === 'object' && invoiceOrder.shipping_address?.phone) || 'Contact on file'}
                     </p>
                   </div>
                 </div>

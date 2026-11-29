@@ -980,3 +980,410 @@ export const openBulkInvoicesSheet = (matchedOrders = [], fromDate = '', toDate 
   win.document.write(html)
   win.document.close()
 }
+
+/**
+ * OPENS OFFICIAL TAX INVOICE: High-resolution, official printable tax invoice for customers and admins
+ */
+export const openOfficialTaxInvoice = (order) => {
+  if (!order) return
+
+  const items = Array.isArray(order.items) ? order.items : []
+  const subtotal = Number(order.subtotal || order.total || order.total_amount || 0)
+  const discount = Number(order.discount || 0)
+  const deliveryFee = Number(order.delivery_fee ?? order.shipping_fee ?? order.shippingCharge ?? (order.total_amount > 499 ? 0 : 40))
+  const grandTotal = Number(order.total_amount || order.total || (subtotal - discount + deliveryFee))
+  const orderNum = order.order_number || order.id || 'N/A'
+  const invoiceNum = `INV-${String(orderNum).replace(/[^a-zA-Z0-9]/g, '')}`
+  const placedDate = order.created_at
+    ? new Date(order.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    : order.date || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+
+  const recipientName =
+    order.customer_name ||
+    order.recipient ||
+    (typeof order.shipping_address === 'object' && order.shipping_address ? (order.shipping_address.recipient || order.shipping_address.name) : '') ||
+    'Valued Customer'
+
+  const contactPhone =
+    order.customer_phone ||
+    order.phone ||
+    (typeof order.shipping_address === 'object' && order.shipping_address ? order.shipping_address.phone : '') ||
+    '+91 75502 48005'
+
+  const customerEmail =
+    order.customer_email ||
+    order.email ||
+    (typeof order.shipping_address === 'object' && order.shipping_address ? order.shipping_address.email : '') ||
+    ''
+
+  let formattedAddress = ''
+  if (typeof order.shipping_address === 'object' && order.shipping_address !== null) {
+    const a = order.shipping_address
+    const parts = [
+      a.line1 || a.street || a.address,
+      a.line2 || a.area,
+      a.city,
+      a.district,
+      a.state ? `${a.state}${a.pincode ? ' - ' + a.pincode : ''}` : a.pincode,
+    ].filter(Boolean)
+    formattedAddress = parts.join(', ')
+  } else {
+    formattedAddress = order.shipping_address || order.address || order.destination || 'Delivery Address on file'
+  }
+
+  const paymentMode = order.payment_method || order.paymentMethod || 'Online Payment (Razorpay)'
+  const razorpayPaymentId =
+    order.razorpay_payment_id ||
+    (typeof order.shipping_address === 'object' && order.shipping_address?.razorpay_payment_id) ||
+    order.payment_id ||
+    null
+
+  const courierName = order.courier_partner || order.courier || 'India Post Speed Post'
+  const trackingNumber = isRealAwb(order.tracking_number || order.tracking_awb || order.awb)
+    ? (order.tracking_number || order.tracking_awb || order.awb)
+    : 'Assigned upon dispatch'
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Tax Invoice - ${invoiceNum} - THENEE Herbal Stores</title>
+  <style>
+    ${BASE_PRINT_CSS}
+    .inv-container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      padding: 36px 40px;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    }
+    .inv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #274C37;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+    .inv-brand h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      color: #173826;
+      letter-spacing: 0.05em;
+      margin: 0;
+    }
+    .inv-brand p {
+      font-size: 0.8rem;
+      color: #556B5D;
+      line-height: 1.45;
+      margin: 6px 0 0;
+    }
+    .inv-badge-block {
+      text-align: right;
+    }
+    .inv-badge-tag {
+      background: #E8F5EC;
+      color: #1F6B38;
+      border: 1px solid #BFE3CB;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .inv-number {
+      font-family: monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #173826;
+      margin-top: 8px;
+    }
+    .inv-meta-sub {
+      font-size: 0.8rem;
+      color: #6C7A70;
+      margin-top: 4px;
+    }
+    .inv-parties {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+      background: #FBFDFB;
+      border: 1px solid #E8F0EA;
+      border-radius: 8px;
+      padding: 16px 20px;
+    }
+    .party-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #8C9E91;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .party-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #173826;
+      margin-bottom: 4px;
+    }
+    .party-details {
+      font-size: 0.82rem;
+      color: #4C6052;
+      line-height: 1.45;
+    }
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+    }
+    .inv-table th {
+      background: #F4F8F5;
+      color: #173826;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 2px solid #D9E5DC;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .inv-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #E8F0EA;
+      font-size: 0.86rem;
+      color: #2F4235;
+    }
+    .inv-table .num-col {
+      text-align: right;
+    }
+    .inv-summary-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .inv-logistics-box {
+      background: #FAF8F5;
+      border: 1px solid #ECE7DE;
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 0.82rem;
+      color: #556B5D;
+      line-height: 1.5;
+    }
+    .inv-totals-box {
+      background: #FBFDFB;
+      border: 1px solid #E8F0EA;
+      border-radius: 8px;
+      padding: 14px 18px;
+    }
+    .inv-total-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 0.85rem;
+      color: #556B5D;
+    }
+    .inv-total-row.grand-total {
+      border-top: 2px solid #274C37;
+      margin-top: 8px;
+      padding-top: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #173826;
+    }
+    .inv-footer {
+      border-top: 1px dashed #CBDAD0;
+      padding-top: 18px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #7B8F80;
+      line-height: 1.5;
+    }
+    @media print {
+      body { background: #FFFFFF !important; padding: 0 !important; }
+      .inv-container { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      .print-action-bar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-action-bar no-print">
+    <h4>
+      <span>📄 Official Tax Invoice #${orderNum}</span>
+    </h4>
+    <div>
+      <button type="button" class="btn-print-cta" onclick="window.print()">📥 Download / Save PDF</button>
+      <button type="button" class="btn-close-cta" onclick="window.close()">✕ Close</button>
+    </div>
+  </div>
+
+  <div class="inv-container">
+    <div class="inv-header">
+      <div class="inv-brand">
+        <h1>THENEE</h1>
+        <p>
+          <strong>The Roots Enterprises</strong> • Manthiyoor, Kadayam - 627415, Tenkasi District, Tamil Nadu<br />
+          Central FSSAI License: <strong>#22425278000320</strong> • Helpline: +91 7550248005<br />
+          Email: orders@theneestores.com • Web: www.theneestores.com
+        </p>
+      </div>
+      <div class="inv-badge-block">
+        <span class="inv-badge-tag">TAX INVOICE / CASH BILL</span>
+        <div class="inv-number">${invoiceNum}</div>
+        <div class="inv-meta-sub">Order ID: <strong>#${orderNum}</strong></div>
+        <div class="inv-meta-sub">Invoice Date: <strong>${placedDate}</strong></div>
+      </div>
+    </div>
+
+    <div class="inv-parties">
+      <div>
+        <div class="party-title">Dispatched From (Seller)</div>
+        <div class="party-name">THENEE Herbal Rural Processing Unit</div>
+        <div class="party-details">
+          The Roots Enterprises, 2/224, South Street<br />
+          Manthiyoor, Kadayam, Tenkasi District<br />
+          Tamil Nadu - 627415, India<br />
+          FSSAI Lic: #22425278000320
+        </div>
+      </div>
+      <div>
+        <div class="party-title">Billed & Shipped To (Customer)</div>
+        <div class="party-name">${recipientName}</div>
+        <div class="party-details">
+          ${formattedAddress}<br />
+          Mobile: <strong>${contactPhone}</strong><br />
+          ${customerEmail ? `Email: ${customerEmail}<br />` : ''}
+          Customer Ref: <strong>${getNumericUserId(order)}</strong>
+        </div>
+      </div>
+    </div>
+
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th style="width: 40px;">#</th>
+          <th>Botanical Formulation Item</th>
+          <th class="num-col" style="width: 70px;">Qty</th>
+          <th class="num-col" style="width: 100px;">Price</th>
+          <th class="num-col" style="width: 110px;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items.length > 0 ? items.map((it, idx) => {
+          const qty = it.quantity || it.qty || 1
+          const price = Number(it.price || 0)
+          const amount = price * qty
+          return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>
+              <strong>${it.name || 'Herbal Blend'}</strong>
+              ${it.volume ? `<br /><small style="color: #6C8271;">Pack: ${it.volume}</small>` : ''}
+            </td>
+            <td class="num-col">${qty}</td>
+            <td class="num-col">₹${price}</td>
+            <td class="num-col"><strong>₹${amount}</strong></td>
+          </tr>`
+        }).join('') : `
+          <tr>
+            <td>1</td>
+            <td><strong>Herbal Wellness Pack</strong></td>
+            <td class="num-col">1</td>
+            <td class="num-col">₹${subtotal}</td>
+            <td class="num-col"><strong>₹${subtotal}</strong></td>
+          </tr>
+        `}
+      </tbody>
+    </table>
+
+    <div class="inv-summary-grid">
+      <div class="inv-logistics-box">
+        <strong>Payment & Logistics Reference:</strong><br />
+        Payment Mode: <strong>${paymentMode}</strong><br />
+        ${razorpayPaymentId ? `Razorpay Payment ID: <strong style="font-family: monospace;">${razorpayPaymentId}</strong><br />` : ''}
+        Payment Status: <strong style="color: #1F6B38;">Paid & Authorized</strong><br />
+        Courier Partner: <strong>${courierName}</strong><br />
+        Tracking / AWB: <strong>${trackingNumber}</strong>
+      </div>
+      <div class="inv-totals-box">
+        <div class="inv-total-row">
+          <span>Subtotal</span>
+          <span>₹${subtotal}</span>
+        </div>
+        ${discount > 0 ? `
+        <div class="inv-total-row" style="color: #1F6B38;">
+          <span>Coupon Savings</span>
+          <span>-₹${discount}</span>
+        </div>` : ''}
+        <div class="inv-total-row">
+          <span>Delivery Charges</span>
+          <span>${deliveryFee === 0 ? '<strong style="color: #1F6B38;">FREE</strong>' : `₹${deliveryFee}`}</span>
+        </div>
+        <div class="inv-total-row grand-total">
+          <span>Total Paid</span>
+          <span>₹${grandTotal}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="inv-footer">
+      <p>
+        🌿 <strong>Authentic Stone-Ground Botanicals. Zero Preservatives. Zero Additives.</strong><br />
+        Thank you for supporting <strong>Tenkasi Rural Women Artisans</strong> and sustainable village agriculture.<br />
+        <em>This is a computer-generated tax invoice and requires no physical signature.</em>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    window.onload = function() {
+      setTimeout(function() {
+        window.print();
+      }, 350);
+    };
+  </script>
+</body>
+</html>`
+
+  try {
+    const win = window.open('', '_blank')
+    if (win) {
+      win.document.open()
+      win.document.write(html)
+      win.document.close()
+      return
+    }
+  } catch (openErr) {
+    console.warn('Popup blocked, attempting iframe print fallback:', openErr)
+  }
+
+  // Fallback if browser blocks popups: use hidden iframe
+  try {
+    const iframe = document.createElement('iframe')
+    iframe.style.position = 'fixed'
+    iframe.style.right = '0'
+    iframe.style.bottom = '0'
+    iframe.style.width = '0'
+    iframe.style.height = '0'
+    iframe.style.border = '0'
+    document.body.appendChild(iframe)
+    const doc = iframe.contentWindow.document
+    doc.open()
+    doc.write(html)
+    doc.close()
+    setTimeout(() => {
+      iframe.contentWindow.focus()
+      iframe.contentWindow.print()
+      setTimeout(() => {
+        if (iframe.parentNode) document.body.removeChild(iframe)
+      }, 3000)
+    }, 450)
+  } catch (iframeErr) {
+    alert('Please allow popups to view and download your invoice as PDF.')
+  }
+}

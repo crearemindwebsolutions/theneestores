@@ -8,6 +8,7 @@ import { sendOrderStatusUpdateEmail } from '../lib/emailService'
 import { getSavedAddresses, saveAddress, updateAddress, deleteAddress, setDefaultAddress } from '../lib/addressService'
 import { getUserDataKey } from '../lib/userScope'
 import { SkeletonOrderCard, ImageWithSkeleton } from './Skeleton'
+import { openOfficialTaxInvoice } from '../lib/orderExportHelper'
 import LoginPage from './LoginPage'
 import './AccountPage.css'
 
@@ -978,8 +979,13 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
                         </button>
 
                         <button
+                          type="button"
                           className="btn-ghost-sm"
-                          onClick={() => showToast(`Invoice for ${order.id} downloaded.`)}
+                          onClick={() => {
+                            showToast(`Opening Official Tax Invoice for ${order.id || order.order_number}...`)
+                            openOfficialTaxInvoice(order)
+                          }}
+                          title="View and download official tax invoice as PDF"
                         >
                           📄 Download Invoice
                         </button>

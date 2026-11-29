@@ -8,6 +8,7 @@ import { getUserDataKey } from '../lib/userScope'
 import { ImageWithSkeleton } from './Skeleton'
 import { getProductImage } from '../lib/productService'
 import { initiateRazorpayPayment, getRazorpayKeyId } from '../lib/razorpayService'
+import { openOfficialTaxInvoice } from '../lib/orderExportHelper'
 import './CheckoutPage.css'
 
 const CheckoutPage = ({ onBack, onOpenAccount }) => {
@@ -650,6 +651,13 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
                 onClick={handleTrackOrderInAccount}
               >
                 📦 Track Order in My Account
+              </button>
+              <button
+                type="button"
+                className="checkout-secondary-btn"
+                onClick={() => openOfficialTaxInvoice(confirmedOrder)}
+              >
+                📄 Download Tax Invoice (PDF)
               </button>
               <button
                 type="button"
