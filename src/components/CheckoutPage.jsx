@@ -921,45 +921,6 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
                   </div>
                 )}
               </section>
-
-              {/* SECTION 2: PAYMENT GATEWAY */}
-              <section className="checkout-section-card checkout-payment-section">
-                <div className="section-card-header">
-                  <div className="section-step-indicator">2</div>
-                  <div className="section-title-wrap">
-                    <h2>Payment Gateway</h2>
-                    <p>Official Razorpay Standard Checkout (RBI Authorized)</p>
-                  </div>
-                </div>
-
-                <div className="checkout-payment-box">
-                  <div className="payment-method-row selected">
-                    <div className="payment-radio-wrap">
-                      <div className="payment-radio-dot"></div>
-                    </div>
-                    <div className="payment-method-body">
-                      <div className="payment-method-top">
-                        <strong className="payment-title">Razorpay Secure Online Payment</strong>
-                        <span className="payment-badge-secure">✓ Zero Transaction Fee</span>
-                      </div>
-                      <p className="payment-desc">
-                        Pay instantly via any UPI App (Google Pay, PhonePe, Paytm, BHIM), Debit / Credit Cards (Visa, MasterCard, RuPay), or Net Banking (50+ Banks).
-                      </p>
-                      <div className="payment-gateways-pills">
-                        <span className="pay-pill">⚡ Instant UPI</span>
-                        <span className="pay-pill">💳 Visa / Master / RuPay</span>
-                        <span className="pay-pill">🏦 Net Banking</span>
-                        <span className="pay-pill">🔒 256-Bit SSL</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="payment-security-footer">
-                    <span className="lock-icon">🛡️</span>
-                    <span>100% Secure Checkout powered by Razorpay India. Card and UPI credentials are never stored on THENEE servers.</span>
-                  </div>
-                </div>
-              </section>
             </div>
 
             {/* RIGHT COLUMN: STICKY ORDER SUMMARY */}
