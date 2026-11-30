@@ -587,14 +587,6 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
               <span className="step-text">Payment</span>
             </span>
           </div>
-
-          <div className="checkout-secure-badge">
-            <span className="shield-icon">🛡️</span>
-            <div>
-              <strong>256-Bit SSL</strong>
-              <small>RBI Certified</small>
-            </div>
-          </div>
         </div>
       </header>
 
@@ -1063,12 +1055,6 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
                     <span>Proceed to Pay ₹{grandTotal} with Razorpay ➔</span>
                   )}
                 </button>
-
-                <div className="checkout-security-guarantee">
-                  <span>🔒 256-Bit Bank Grade SSL Encrypted</span>
-                  <span>•</span>
-                  <span>FSSAI: {brandInfo.fssai}</span>
-                </div>
               </div>
             </aside>
 

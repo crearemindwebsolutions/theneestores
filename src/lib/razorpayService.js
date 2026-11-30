@@ -314,6 +314,35 @@ export async function initiateRazorpayPayment({
       escape: true,
       backdropclose: false,
     },
+    config: {
+      display: {
+        blocks: {
+          upi: {
+            name: 'Pay using UPI / QR',
+            instruments: [
+              {
+                method: 'upi',
+              },
+            ],
+          },
+          other: {
+            name: 'Cards & NetBanking',
+            instruments: [
+              {
+                method: 'card',
+              },
+              {
+                method: 'netbanking',
+              },
+            ],
+          },
+        },
+        sequence: ['block.upi', 'block.other'],
+        preferences: {
+          show_default_blocks: true,
+        },
+      },
+    },
   }
 
   try {
