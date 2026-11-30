@@ -6,24 +6,67 @@ import { ImageWithSkeleton } from './Skeleton'
 import './PagesShared.css'
 import './OurStoryPage.css'
 
+const WesternGhatsIcon = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2 20h20" />
+    <path d="m3 20 5.5-9 4 6 3-4.5 5.5 7.5" opacity="0.5" />
+    <path d="M12 11c3-4 7-5 9-5 0 3-1 6-4 8" />
+    <path d="M12 11v8" />
+    <path d="M12 15c-2-1.5-4-1.5-5 0" />
+  </svg>
+)
+
+const SunShadeIcon = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="9" r="4" fill="currentColor" fillOpacity="0.12" />
+    <path d="M12 2v2.5" />
+    <path d="M4.93 4.93l1.77 1.77" />
+    <path d="M2 9h2.5" />
+    <path d="M22 9h-2.5" />
+    <path d="M19.07 4.93l-1.77 1.77" />
+    <path d="M3 16c3-1.5 6-1.5 9 0s6 1.5 9 0" />
+    <path d="M5 20c2.5-1.2 5-1.2 7 0s4.5 1.2 7 0" opacity="0.65" />
+  </svg>
+)
+
+const StoneGroundIcon = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3.5 11h17c0 4.8-3.6 8-8.5 8s-8.5-3.2-8.5-8Z" fill="currentColor" fillOpacity="0.12" />
+    <path d="m16 4 2 2-7.5 7.5a1.8 1.8 0 0 1-2.5 0l-.5-.5a1.8 1.8 0 0 1 0-2.5L16 4Z" />
+    <path d="M7 19.5h10" />
+    <circle cx="12" cy="14" r="1.2" fill="currentColor" />
+  </svg>
+)
+
+const CertifiedPurityIcon = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="currentColor" fillOpacity="0.12" />
+    <path d="m9 11.5 2 2 4-4" />
+  </svg>
+)
+
 const STORY_PILLARS = [
   {
-    icon: '🌿',
+    icon: <WesternGhatsIcon />,
+    className: 'pillar-icon-ghats',
     title: 'Western Ghats Direct Sourcing',
     desc: 'Harvested from natural fertile soils along the foothills of Tenkasi, enriched by fresh mountain streams and clean village air.',
   },
   {
-    icon: '☀️',
+    icon: <SunShadeIcon />,
+    className: 'pillar-icon-sun',
     title: 'Traditional Sun-Shade Drying',
     desc: 'We never apply artificial high-temperature industrial blowers. Shade-drying preserves volatile floral oils, natural green chlorophyll, and delicate antioxidants.',
   },
   {
-    icon: '🪨',
+    icon: <StoneGroundIcon />,
+    className: 'pillar-icon-stone',
     title: 'Slow Stone-Ground Craft',
     desc: 'Spices and leaves are gently stone-ground at low RPM to ensure zero friction heat, retaining grandmother’s authentic aroma and curative potency.',
   },
   {
-    icon: '🛡️',
+    icon: <CertifiedPurityIcon />,
+    className: 'pillar-icon-certified',
     title: 'Zero Preservatives & FSSAI Certified',
     desc: 'No artificial flavors, colors, maltodextrin, or anti-caking agents. Certified under Central FSSAI License #22425278000320.',
   },
@@ -112,7 +155,7 @@ const OurStoryPage = ({ onOpenAccount }) => {
           <div className="pillars-grid">
             {STORY_PILLARS.map((p, idx) => (
               <div className="pillar-card" key={idx}>
-                <div className="pillar-icon">{p.icon}</div>
+                <div className={`pillar-icon ${p.className || ''}`}>{p.icon}</div>
                 <h3>{p.title}</h3>
                 <p>{p.desc}</p>
               </div>

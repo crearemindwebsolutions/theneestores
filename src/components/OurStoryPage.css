@@ -128,8 +128,60 @@
 }
 
 .pillar-icon {
-  font-size: 2.2rem;
-  margin-bottom: 14px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: #F4F7F3;
+  border: 1.5px solid #DCE6DC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1F3827;
+  margin-bottom: 18px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(31, 56, 39, 0.04);
+  flex-shrink: 0;
+}
+
+.pillar-icon svg {
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.pillar-icon.pillar-icon-ghats {
+  background: #EEF6ED;
+  color: #1F4D2B;
+  border-color: #D2E7D0;
+}
+
+.pillar-icon.pillar-icon-sun {
+  background: #FDF7EB;
+  color: #B87A1E;
+  border-color: #F6E4C4;
+}
+
+.pillar-icon.pillar-icon-stone {
+  background: #F6F2EC;
+  color: #635041;
+  border-color: #E6DCD1;
+}
+
+.pillar-icon.pillar-icon-certified {
+  background: #EDF6F3;
+  color: #185D44;
+  border-color: #CEE6DC;
+}
+
+.pillar-card:hover .pillar-icon {
+  background: #1F3827 !important;
+  color: #E2B96B !important;
+  border-color: #1F3827 !important;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 8px 18px rgba(31, 56, 39, 0.16);
+}
+
+.pillar-card:hover .pillar-icon svg {
+  transform: scale(1.08);
 }
 
 .pillar-card h3 {
