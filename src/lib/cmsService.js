@@ -5,7 +5,7 @@
 // ==========================================================================
 
 import { products as defaultProducts, individualPodis as defaultPodis, brandInfo as defaultBrandInfo } from '../data/products'
-import { adminService, supabase } from './supabase'
+import { adminService, supabase, purgeLegacyDemoOrders } from './supabase'
 import { productService, getProductImage, getProductBottle } from './productService'
 
 export { productService, getProductImage, getProductBottle }
@@ -504,6 +504,14 @@ export const cmsService = {
         const { data, error } = await supabase.from('store_settings').select('settings').eq('key', 'main').maybeSingle()
         if (data && data.settings) {
           localStorage.setItem(STORAGE_KEYS.STORE_SETTINGS, JSON.stringify(data.settings))
+          if (Array.isArray(data.settings.deleted_orders) && data.settings.deleted_orders.length > 0) {
+            try {
+              const currentDeleted = JSON.parse(localStorage.getItem('thenee_deleted_orders') || '[]')
+              const merged = Array.from(new Set([...currentDeleted, ...data.settings.deleted_orders]))
+              localStorage.setItem('thenee_deleted_orders', JSON.stringify(merged))
+              purgeLegacyDemoOrders()
+            } catch { }
+          }
           this.notifyUpdate()
         }
       } catch (e) {

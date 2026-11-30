@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useCart } from '../context/CartContext'
 import { products, individualPodis, brandInfo } from '../data/products'
-import { orderService, profileService, adminService, inquiryService, supabase, isSupabaseConfigured, isRealAwb } from '../lib/supabase'
+import { orderService, profileService, adminService, inquiryService, supabase, isSupabaseConfigured, isRealAwb, isOrderDeleted, getDeletedOrders } from '../lib/supabase'
 import { updateUserProfile } from '../lib/authApi'
 import { getNumericUserId } from '../lib/userIdHelper'
 import { sendOrderStatusUpdateEmail } from '../lib/emailService'
@@ -90,7 +90,8 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
       const saved = localStorage.getItem(orderKey)
       if (!saved) return []
       const parsed = JSON.parse(saved)
-      return Array.isArray(parsed) ? parsed : []
+      const deleted = getDeletedOrders()
+      return Array.isArray(parsed) ? parsed.filter((o) => !isOrderDeleted(o, deleted)) : []
     } catch {
       return []
     }
@@ -121,8 +122,10 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
           const res = await orderService.getUserOrders(currentUser.id, currentUser.email)
           const dbOrders = res?.data || (Array.isArray(res) ? res : null)
           if (isMounted && Array.isArray(dbOrders)) {
-            setOrdersList(dbOrders)
-            localStorage.setItem(userOrderKey, JSON.stringify(dbOrders))
+            const deleted = getDeletedOrders()
+            const activeOrders = dbOrders.filter((o) => !isOrderDeleted(o, deleted))
+            setOrdersList(activeOrders)
+            localStorage.setItem(userOrderKey, JSON.stringify(activeOrders))
           }
         } catch (e) {
           console.warn('Could not fetch orders:', e)
@@ -169,20 +172,23 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
         }
         const orderKey = getUserDataKey('orders', currentUser?.email, currentUser?.id)
         const saved = localStorage.getItem(orderKey)
+        const deleted = getDeletedOrders()
         if (saved) {
           const parsed = JSON.parse(saved)
-          const cleaned = (Array.isArray(parsed) ? parsed : []).map((o) => {
-            const hasReal = isRealAwb(o.awb || o.tracking_awb)
-            const rawStatus = o.order_status || o.status || 'Processing'
-            const currentStatus = (rawStatus === 'Confirmed' || rawStatus === 'Order Confirmed') ? 'Processing' : rawStatus
-            return {
-              ...o,
-              status: currentStatus,
-              order_status: currentStatus,
-              awb: hasReal ? (o.awb || o.tracking_awb) : '',
-              tracking_awb: hasReal ? (o.tracking_awb || o.awb) : '',
-            }
-          })
+          const cleaned = (Array.isArray(parsed) ? parsed : [])
+            .filter((o) => !isOrderDeleted(o, deleted))
+            .map((o) => {
+              const hasReal = isRealAwb(o.awb || o.tracking_awb)
+              const rawStatus = o.order_status || o.status || 'Processing'
+              const currentStatus = (rawStatus === 'Confirmed' || rawStatus === 'Order Confirmed') ? 'Processing' : rawStatus
+              return {
+                ...o,
+                status: currentStatus,
+                order_status: currentStatus,
+                awb: hasReal ? (o.awb || o.tracking_awb) : '',
+                tracking_awb: hasReal ? (o.tracking_awb || o.awb) : '',
+              }
+            })
           setOrdersList(cleaned)
         } else {
           setOrdersList([])

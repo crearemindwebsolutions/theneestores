@@ -243,10 +243,137 @@ export const isDemoOrder = (ord) => {
   return false
 }
 
+export const getDeletedOrders = () => {
+  if (typeof window === 'undefined') return []
+  try {
+    const rawLocal = localStorage.getItem('thenee_deleted_orders')
+    const localList = rawLocal ? JSON.parse(rawLocal) : []
+    const rawSettings = localStorage.getItem('thenee_cms_store_settings')
+    const settingsList = rawSettings ? JSON.parse(rawSettings)?.deleted_orders || [] : []
+    const combined = [...new Set([...(Array.isArray(localList) ? localList : []), ...(Array.isArray(settingsList) ? settingsList : [])])]
+    return combined.map((s) => String(s).trim().toLowerCase()).filter(Boolean)
+  } catch {
+    return []
+  }
+}
+
+export const isOrderDeleted = (ord, deletedList = null) => {
+  if (!ord) return false
+  const list = deletedList || getDeletedOrders()
+  if (!list || list.length === 0) return false
+
+  const rawIds = [
+    ord.order_number,
+    ord.order_id,
+    ord.id,
+    ord.orderNumber,
+    ord.orderId,
+    typeof ord === 'string' ? ord : null,
+  ].filter(Boolean)
+
+  return rawIds.some((idStr) => {
+    const clean = String(idStr).trim().toLowerCase()
+    const alt = clean.startsWith('#') ? clean.slice(1) : `#${clean}`
+    return list.includes(clean) || list.includes(alt)
+  })
+}
+
+export const registerDeletedOrder = (orderIdentifier) => {
+  if (!orderIdentifier || typeof window === 'undefined') return
+  try {
+    const cleanNum = String(orderIdentifier).trim().toLowerCase()
+    const altNum = cleanNum.startsWith('#') ? cleanNum.slice(1) : `#${cleanNum}`
+    const current = getDeletedOrders()
+    const updated = Array.from(new Set([...current, cleanNum, altNum]))
+    localStorage.setItem('thenee_deleted_orders', JSON.stringify(updated))
+
+    // Persist into cloud store settings so it syncs across all devices & customer accounts via Supabase
+    try {
+      const rawSettings = localStorage.getItem('thenee_cms_store_settings')
+      const settings = rawSettings ? JSON.parse(rawSettings) : {}
+      settings.deleted_orders = updated
+      localStorage.setItem('thenee_cms_store_settings', JSON.stringify(settings))
+      if (supabase && isSupabaseConfigured) {
+        supabase
+          .from('store_settings')
+          .upsert({
+            key: 'main',
+            settings: settings,
+            updated_at: new Date().toISOString(),
+          })
+          .then(() => {})
+          .catch(() => {})
+      }
+    } catch { }
+
+    // Purge from all local storage order ledgers & customer sandboxes
+    const matchesOrder = (item) => isOrderDeleted(item, updated)
+
+    const keys = [
+      'thenee_all_orders',
+      'thenee_user_orders',
+      'thenee_store_orders',
+      'theneestores_orders',
+      'thenee_orders',
+    ]
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (k && (k.startsWith('thenee_orders_') || k.startsWith('thenee_user_orders')) && !keys.includes(k)) {
+        keys.push(k)
+      }
+    }
+
+    keys.forEach((key) => {
+      try {
+        const raw = localStorage.getItem(key)
+        if (raw) {
+          const list = JSON.parse(raw)
+          if (Array.isArray(list)) {
+            const filtered = list.filter((item) => !matchesOrder(item))
+            localStorage.setItem(key, JSON.stringify(filtered))
+          }
+        }
+      } catch { }
+    })
+
+    // Purge from registered users registry
+    try {
+      const rawUsers = localStorage.getItem('thenee_registered_users')
+      if (rawUsers) {
+        const users = JSON.parse(rawUsers)
+        if (Array.isArray(users)) {
+          const updatedUsers = users.map((u) => {
+            if (Array.isArray(u.orders)) {
+              return { ...u, orders: u.orders.filter((item) => !matchesOrder(item)) }
+            }
+            return u
+          })
+          localStorage.setItem('thenee_registered_users', JSON.stringify(updatedUsers))
+        }
+      }
+    } catch { }
+
+    // Broadcast live event across browser tabs and user account
+    window.dispatchEvent(new Event('storage'))
+    window.dispatchEvent(new CustomEvent('thenee_orders_updated', { detail: { deletedId: orderIdentifier } }))
+  } catch (e) {
+    console.warn('registerDeletedOrder error:', e)
+  }
+}
+
 export const purgeLegacyDemoOrders = () => {
   if (typeof window === 'undefined') return
   try {
-    const keys = ['thenee_all_orders', 'thenee_user_orders', 'thenee_store_orders', 'theneestores_orders']
+    const deletedList = getDeletedOrders()
+    const keys = ['thenee_all_orders', 'thenee_user_orders', 'thenee_store_orders', 'theneestores_orders', 'thenee_orders']
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (k && (k.startsWith('thenee_orders_') || k.startsWith('thenee_user_orders')) && !keys.includes(k)) {
+        keys.push(k)
+      }
+    }
+
     keys.forEach((k) => {
       const raw = localStorage.getItem(k)
       if (!raw) return
@@ -255,7 +382,7 @@ export const purgeLegacyDemoOrders = () => {
         if (Array.isArray(parsed)) {
           let modified = false
           const cleaned = parsed
-            .filter((o) => !isDemoOrder(o))
+            .filter((o) => !isDemoOrder(o) && !isOrderDeleted(o, deletedList))
             .map((o) => {
               let changed = false
               const copy = { ...o }
@@ -269,18 +396,6 @@ export const purgeLegacyDemoOrders = () => {
               }
               if (copy.tracking_number && !isRealAwb(copy.tracking_number)) {
                 copy.tracking_number = ''
-                changed = true
-              }
-              if (copy.status === 'Confirmed' || copy.status === 'Order Confirmed') {
-                copy.status = 'Processing'
-                changed = true
-              }
-              if (copy.order_status === 'Confirmed' || copy.order_status === 'Order Confirmed') {
-                copy.order_status = 'Processing'
-                changed = true
-              }
-              if (copy.user_id_number && !/^\d{8}$/.test(String(copy.user_id_number).trim())) {
-                copy.user_id_number = getNumericUserId(copy)
                 changed = true
               }
               if (copy.status === 'Confirmed' || copy.status === 'Order Confirmed') {
@@ -524,7 +639,7 @@ export const orderService = {
     }
 
     if (!isSupabaseConfigured || !supabase) {
-      return { data: getStrictUserLocalOrders(), error: null }
+      return { data: getStrictUserLocalOrders().filter((o) => !isOrderDeleted(o)), error: null }
     }
 
     try {
@@ -539,51 +654,74 @@ export const orderService = {
 
       const { data, error } = await query.order('created_at', { ascending: false })
 
-      if (error || !data || data.length === 0) {
-        const local = getStrictUserLocalOrders()
-        if (local.length > 0) {
-          return { data: local, error: null }
-        }
-        if (error) return { data: [], error }
+      if (!error && Array.isArray(data)) {
+        const deletedOrders = getDeletedOrders()
+        const activeRows = data.filter((row) => !isOrderDeleted(row, deletedOrders))
+
+        // Normalize database rows to match UI expectations
+        const normalized = activeRows.map((row) => {
+          const realAwb = isRealAwb(row.tracking_awb || row.awb) ? (row.tracking_awb || row.awb).trim() : ''
+          const rawStatus = row.order_status || row.status || 'Processing'
+          const currentStatus = (rawStatus === 'Confirmed' || rawStatus === 'Order Confirmed') ? 'Processing' : rawStatus
+          return {
+            id: row.order_number || row.id,
+            date: new Date(row.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+            items: row.items || [],
+            total: row.total_amount || row.total || 0,
+            subtotal: row.subtotal || 0,
+            discount: row.discount || 0,
+            status: currentStatus,
+            order_status: currentStatus,
+            step: currentStatus === 'Delivered' ? 4 : currentStatus === 'Out for Delivery' ? 3 : 2,
+            courier: row.courier || 'India Post Speed Post',
+            awb: realAwb,
+            tracking_awb: realAwb,
+            destination: row.shipping_address ? `${row.shipping_address.city || ''}, ${row.shipping_address.state || ''}` : 'Tamil Nadu',
+            address: row.shipping_address ? `${row.shipping_address.street || ''}, ${row.shipping_address.city || ''} - ${row.shipping_address.pincode || ''}` : '',
+            timeline: [
+              { title: 'Payment Authorized & Order Received', time: new Date(row.created_at).toLocaleDateString('en-GB'), done: true },
+              { title: 'Processing & Handcrafting at Tenkasi Rural Unit', time: 'In Progress', done: true },
+              { title: 'Dispatched via Courier', time: realAwb ? `AWB: ${realAwb}` : 'Updated soon', done: !!realAwb },
+              { title: currentStatus || 'Out for Delivery', time: 'Estimated 2-3 Days', done: currentStatus === 'Delivered' },
+            ],
+          }
+        })
+
+        // Reconcile user's local cache: purge any stale orders deleted by admin in Supabase
+        try {
+          const rawLocal = localStorage.getItem(userOrderKey)
+          const localList = rawLocal ? JSON.parse(rawLocal) : []
+          if (Array.isArray(localList) && localList.length > 0) {
+            const dbNumSet = new Set(activeRows.map((r) => String(r.order_number || r.id).trim().toLowerCase()))
+            localList.forEach((lo) => {
+              const loNum = String(lo.order_number || lo.id || '').trim().toLowerCase()
+              const loAlt = loNum.startsWith('#') ? loNum.slice(1) : `#${loNum}`
+              const ageMs = lo.created_at ? Date.now() - new Date(lo.created_at).getTime() : 999999
+              if (!dbNumSet.has(loNum) && !dbNumSet.has(loAlt) && ageMs > 120000) {
+                registerDeletedOrder(lo.order_number || lo.id)
+              }
+            })
+          }
+        } catch { }
+
+        // Authoritatively update user's local storage key
+        try {
+          localStorage.setItem(userOrderKey, JSON.stringify(normalized))
+        } catch { }
+
+        return { data: normalized, error: null }
       }
 
-      // Normalize database rows to match UI expectations
-      const normalized = (data || []).map((row) => {
-        const realAwb = isRealAwb(row.tracking_awb || row.awb) ? (row.tracking_awb || row.awb).trim() : ''
-        const rawStatus = row.order_status || row.status || 'Processing'
-        const currentStatus = (rawStatus === 'Confirmed' || rawStatus === 'Order Confirmed') ? 'Processing' : rawStatus
-        return {
-          id: row.order_number || row.id,
-          date: new Date(row.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-          items: row.items || [],
-          total: row.total_amount || row.total || 0,
-          subtotal: row.subtotal || 0,
-          discount: row.discount || 0,
-          status: currentStatus,
-          order_status: currentStatus,
-          step: currentStatus === 'Delivered' ? 4 : currentStatus === 'Out for Delivery' ? 3 : 2,
-          courier: row.courier || 'India Post Speed Post',
-          awb: realAwb,
-          tracking_awb: realAwb,
-          destination: row.shipping_address ? `${row.shipping_address.city || ''}, ${row.shipping_address.state || ''}` : 'Tamil Nadu',
-          address: row.shipping_address ? `${row.shipping_address.street || ''}, ${row.shipping_address.city || ''} - ${row.shipping_address.pincode || ''}` : '',
-          timeline: [
-            { title: 'Payment Authorized & Order Received', time: new Date(row.created_at).toLocaleDateString('en-GB'), done: true },
-            { title: 'Processing & Handcrafting at Tenkasi Rural Unit', time: 'In Progress', done: true },
-            { title: 'Dispatched via Courier', time: realAwb ? `AWB: ${realAwb}` : 'Updated soon', done: !!realAwb },
-            { title: currentStatus || 'Out for Delivery', time: 'Estimated 2-3 Days', done: currentStatus === 'Delivered' },
-          ],
-        }
-      })
+      if (error) {
+        console.warn('Supabase fetch user orders error, falling back to local:', error)
+        const local = getStrictUserLocalOrders().filter((o) => !isOrderDeleted(o))
+        return { data: local, error: null }
+      }
 
-      // Cache strictly in this user's storage key
-      try {
-        localStorage.setItem(userOrderKey, JSON.stringify(normalized))
-      } catch { }
-
-      return { data: normalized, error: null }
-    } catch {
-      return { data: getStrictUserLocalOrders(), error: null }
+      return { data: [], error: null }
+    } catch (err) {
+      console.warn('Supabase getUserOrders exception:', err)
+      return { data: getStrictUserLocalOrders().filter((o) => !isOrderDeleted(o)), error: null }
     }
   },
 
@@ -687,6 +825,7 @@ export const adminService = {
   async getAllOrders() {
     purgeLegacyDemoOrders()
     let dbOrders = []
+    const deletedOrders = getDeletedOrders()
     if (isSupabaseConfigured && supabase) {
       try {
         const { data, error } = await supabase
@@ -694,7 +833,7 @@ export const adminService = {
           .select('*')
           .order('created_at', { ascending: false })
         if (!error && Array.isArray(data)) {
-          dbOrders = data.filter((o) => !isDemoOrder(o))
+          dbOrders = data.filter((o) => !isDemoOrder(o) && !isOrderDeleted(o, deletedOrders))
         }
       } catch (err) {
         console.warn('Supabase fetch all orders error:', err)
@@ -717,7 +856,7 @@ export const adminService = {
           }
         }
       }
-      localOrders = [...all, ...userOrders].filter((o) => !isDemoOrder(o))
+      localOrders = [...all, ...userOrders].filter((o) => !isDemoOrder(o) && !isOrderDeleted(o, deletedOrders))
     } catch { }
 
     const orderMap = new Map()
@@ -917,73 +1056,8 @@ export const adminService = {
       }
     }
 
-    // 2. Remove from all local storage ledgers
-    try {
-      const cleanNum = String(orderIdentifier).trim().toLowerCase()
-      const altNum = cleanNum.startsWith('#') ? cleanNum.slice(1) : `#${cleanNum}`
-
-      const matchesOrder = (item) => {
-        if (!item) return false
-        const rawIds = [item.order_number, item.order_id, item.id].filter(Boolean)
-        return rawIds.some((idStr) => {
-          const s = String(idStr).trim().toLowerCase()
-          return s === cleanNum || s === altNum
-        })
-      }
-
-      const keys = [
-        'thenee_all_orders',
-        'thenee_user_orders',
-        'thenee_store_orders',
-        'theneestores_orders',
-        'thenee_orders',
-      ]
-
-      if (typeof window !== 'undefined') {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i)
-          if (k && k.startsWith('thenee_orders_') && !keys.includes(k)) {
-            keys.push(k)
-          }
-        }
-      }
-
-      keys.forEach((key) => {
-        try {
-          const raw = localStorage.getItem(key)
-          if (raw) {
-            const list = JSON.parse(raw)
-            if (Array.isArray(list)) {
-              const filtered = list.filter((item) => !matchesOrder(item))
-              localStorage.setItem(key, JSON.stringify(filtered))
-            }
-          }
-        } catch { }
-      })
-
-      // Clean up customer order lists in registered users registry
-      try {
-        const rawUsers = localStorage.getItem('thenee_registered_users')
-        if (rawUsers) {
-          const users = JSON.parse(rawUsers)
-          if (Array.isArray(users)) {
-            const updatedUsers = users.map((u) => {
-              if (Array.isArray(u.orders)) {
-                return { ...u, orders: u.orders.filter((item) => !matchesOrder(item)) }
-              }
-              return u
-            })
-            localStorage.setItem('thenee_registered_users', JSON.stringify(updatedUsers))
-          }
-        }
-      } catch { }
-
-      // Fire events so both customer account page & admin portal update instantly
-      window.dispatchEvent(new Event('storage'))
-      window.dispatchEvent(new CustomEvent('thenee_orders_updated', { detail: { deletedId: orderIdentifier } }))
-    } catch (localErr) {
-      console.warn('Local storage delete order error:', localErr)
-    }
+    // 2. Register deleted order and purge from all local storage ledgers and user sandboxes
+    registerDeletedOrder(orderIdentifier)
 
     return { success: true }
   },

@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { cmsService } from '../lib/cmsService'
 import { productService, getProductImage, getProductBottle } from '../lib/productService'
-import { adminService, profileService, mediaService, resolveSignupProvider, databaseService, purgeLegacyDemoOrders, isRealAwb, isSupabaseConfigured, supabase } from '../lib/supabase'
+import { adminService, profileService, mediaService, resolveSignupProvider, databaseService, purgeLegacyDemoOrders, isRealAwb, isSupabaseConfigured, supabase, registerDeletedOrder } from '../lib/supabase'
 import { getNumericUserId } from '../lib/userIdHelper'
 import {
   getOrderStatusCounts,
@@ -999,8 +999,10 @@ const AdminPortal = ({ onBack }) => {
         return
       }
 
+      registerDeletedOrder(orderIdentifier)
       if (target.id && target.id !== orderIdentifier) {
         await adminService.deleteOrder(target.id)
+        registerDeletedOrder(target.id)
       }
 
       const cleanNum = String(orderIdentifier).trim().toLowerCase()
