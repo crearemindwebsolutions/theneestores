@@ -880,7 +880,7 @@ const CheckoutPage = ({ onBack, onOpenAccount }) => {
                           maxLength={10}
                           value={shippingForm.phone}
                           onChange={(e) => setShippingForm({ ...shippingForm, phone: e.target.value.replace(/\D/g, '') })}
-                          placeholder="+91 75502..."
+                          placeholder="+91 70102..."
                           required
                         />
                       </div>

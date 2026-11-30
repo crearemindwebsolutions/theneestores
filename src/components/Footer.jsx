@@ -9,9 +9,9 @@ const Footer = () => {
   const [subscribed, setSubscribed] = useState(false)
   const storeSettings = useStoreSettings()
 
-  const helpline = storeSettings?.phone || brandInfo.phone || '+91 75502 48005'
+  const helpline = storeSettings?.phone || brandInfo.phone || '+91 70102 85692'
   const cleanHelpline = helpline.replace(/\s+/g, '')
-  const whatsapp = storeSettings?.whatsapp || storeSettings?.phone || brandInfo.whatsapp || '+917550248005'
+  const whatsapp = storeSettings?.whatsapp || storeSettings?.phone || brandInfo.whatsapp || '+917010285692'
   const cleanWhatsapp = whatsapp.replace(/\D/g, '')
   const address = storeSettings?.address || brandInfo.address || 'Manthiyoor, Kadayam, Tenkasi'
   const shortAddress = address.split(',').length > 2 ? address.split(',').slice(-3).join(', ').trim() : address

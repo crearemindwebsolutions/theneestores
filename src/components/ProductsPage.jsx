@@ -175,7 +175,7 @@ const ProductsPage = ({ onOpenAccount }) => {
             <p>Every purchase directly sustains rural women self-help artisan groups in Tamil Nadu. We pack each batch fresh without chemicals or commercial preservatives.</p>
           </div>
           <a
-            href={`https://wa.me/${(storeSettings?.whatsapp || storeSettings?.phone || '917550248005').replace(/\D/g, '')}?text=Hello%20THENEE%2C%20I%20would%20like%20to%20order%20custom%20herbal%20packs.`}
+            href={`https://wa.me/${(storeSettings?.whatsapp || storeSettings?.phone || '917010285692').replace(/\D/g, '')}?text=Hello%20THENEE%2C%20I%20would%20like%20to%20order%20custom%20herbal%20packs.`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-whatsapp-order"

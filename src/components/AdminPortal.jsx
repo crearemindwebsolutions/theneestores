@@ -677,7 +677,7 @@ const AdminPortal = ({ onBack }) => {
       setPinError('')
       showToast('Admin Console unlocked successfully. Welcome to Kadayam Store Control!')
     } else {
-      setPinError('Invalid Admin Passcode. Use registered Master PIN or 7550248005.')
+      setPinError('Invalid Admin Passcode. Use registered Master PIN or 7010285692.')
     }
   }
 
@@ -4606,7 +4606,7 @@ const AdminPortal = ({ onBack }) => {
                     <span className="inv-brand-tag">Crafted by Women. Rooted in Nature.</span>
                     <p className="inv-origin">
                       {storeSettings.address || 'The Roots Enterprises, 2/224, South Street, Manthiyoor, Kadayam - 627415, Tenkasi District, TN.'}<br />
-                      Central FSSAI License: #{storeSettings.fssai || '22425278000320'} • Customer Care: {storeSettings.phone || '+91 7550248005'}
+                      Central FSSAI License: #{storeSettings.fssai || '22425278000320'} • Customer Care: {storeSettings.phone || '+91 7010285692'}
                     </p>
                   </div>
                   <div className="inv-badge-box">

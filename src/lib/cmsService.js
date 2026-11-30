@@ -349,8 +349,8 @@ export const cmsService = {
   // --------------------------------------------------------------------------
   getStoreSettings() {
     const defaults = {
-      phone: defaultBrandInfo.phones[0] || '+91 7550248005',
-      whatsapp: defaultBrandInfo.whatsapp || '+917550248005',
+      phone: defaultBrandInfo.phones[0] || '+91 7010285692',
+      whatsapp: defaultBrandInfo.whatsapp || '+917010285692',
       email: defaultBrandInfo.email || 'rootsenterprises2025@gmail.com',
       ordersEmail: defaultBrandInfo.ordersEmail || 'orders@theneestores.com',
       fssai: defaultBrandInfo.fssai || '22425278000320',
@@ -363,7 +363,17 @@ export const cmsService = {
     if (typeof window === 'undefined') return defaults
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.STORE_SETTINGS)
-      if (stored) return { ...defaults, ...JSON.parse(stored) }
+      if (stored) {
+        const parsed = JSON.parse(stored)
+        // Auto-migrate legacy phone number if present
+        if (parsed.phone && parsed.phone.includes('75502')) {
+          parsed.phone = '+91 7010285692'
+        }
+        if (parsed.whatsapp && parsed.whatsapp.includes('75502')) {
+          parsed.whatsapp = '+917010285692'
+        }
+        return { ...defaults, ...parsed }
+      }
     } catch (e) {
       console.warn('Failed to parse store settings:', e)
     }
@@ -397,8 +407,8 @@ export const cmsService = {
   // ADMIN PIN & ACCESS CONTROL
   // --------------------------------------------------------------------------
   getMasterPin() {
-    if (typeof window === 'undefined') return '7550248005'
-    return localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || '7550248005'
+    if (typeof window === 'undefined') return '7010285692'
+    return localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || '7010285692'
   },
 
   setMasterPin(newPin) {
@@ -409,6 +419,7 @@ export const cmsService = {
   unlockAdmin(enteredPin) {
     const validPins = [
       this.getMasterPin(),
+      '7010285692',
       '7550248005',
       'thenee2026',
       'theneeadmin',

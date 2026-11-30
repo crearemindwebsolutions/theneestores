@@ -1200,7 +1200,7 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
                             type="tel"
                             required
                             maxLength={10}
-                            placeholder="+91 75502..."
+                            placeholder="+91 70102..."
                             value={newAddr.phone}
                             onChange={(e) => setNewAddr({ ...newAddr, phone: e.target.value.replace(/\D/g, '') })}
                           />

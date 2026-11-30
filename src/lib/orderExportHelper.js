@@ -11,8 +11,8 @@ function getExportSettings() {
     return cmsService.getStoreSettings()
   } catch (e) {
     return {
-      phone: '+91 7550248005',
-      whatsapp: '+917550248005',
+      phone: '+91 7010285692',
+      whatsapp: '+917010285692',
       email: 'rootsenterprises2025@gmail.com',
       ordersEmail: 'orders@theneestores.com',
       fssai: '22425278000320',
@@ -583,7 +583,7 @@ export const openSingleOrderDetailSheet = (order) => {
         <span class="brand-motto">Crafted by Women • Rooted in Nature</span>
         <p class="brand-address">
           ${s.address || 'The Roots Enterprises • 2/224, South Street, Manthiyoor, Kadayam - 627415, Tenkasi District, Tamil Nadu'}<br />
-          Central FSSAI License: <strong>#${s.fssai || '22425278000320'}</strong> • Patron Helpdesk: ${s.phone || '+91 7550248005'}
+          Central FSSAI License: <strong>#${s.fssai || '22425278000320'}</strong> • Patron Helpdesk: ${s.phone || '+91 7010285692'}
         </p>
       </div>
       <div class="header-badge-box">
@@ -602,7 +602,7 @@ export const openSingleOrderDetailSheet = (order) => {
         </div>
         <div class="detail-row">
           <span>Contact Number:</span>
-          <strong>${order.customer_phone || '+91 75502 48005'}</strong>
+          <strong>${order.customer_phone || '+91 70102 85692'}</strong>
         </div>
         <div class="detail-row">
           <span>Customer Email:</span>
@@ -919,7 +919,7 @@ export const openBulkInvoicesSheet = (matchedOrders = [], fromDate = '', toDate 
           <span class="brand-motto">Crafted by Women • Rooted in Nature</span>
           <p class="brand-address">
             ${s.address || 'The Roots Enterprises • 2/224, South Street, Manthiyoor, Kadayam - 627415, Tenkasi District, TN'}<br />
-            Central FSSAI License: <strong>#${s.fssai || '22425278000320'}</strong> • Customer Care: ${s.phone || '+91 7550248005'}
+            Central FSSAI License: <strong>#${s.fssai || '22425278000320'}</strong> • Customer Care: ${s.phone || '+91 7010285692'}
           </p>
         </div>
         <div class="header-badge-box">
@@ -1090,7 +1090,7 @@ export const openOfficialTaxInvoice = (order) => {
     order.phone ||
     (typeof order.shipping_address === 'object' && order.shipping_address ? order.shipping_address.phone : '') ||
     s.phone ||
-    '+91 75502 48005'
+    '+91 70102 85692'
 
   const customerEmail =
     order.customer_email ||
@@ -1310,7 +1310,7 @@ export const openOfficialTaxInvoice = (order) => {
         <h1>THENEE</h1>
         <p>
           <strong>The Roots Enterprises</strong> • ${s.address || 'Manthiyoor, Kadayam - 627415, Tenkasi District, Tamil Nadu'}<br />
-          Central FSSAI License: <strong>#${s.fssai || '22425278000320'}</strong> • Helpline: ${s.phone || '+91 7550248005'}<br />
+          Central FSSAI License: <strong>#${s.fssai || '22425278000320'}</strong> • Helpline: ${s.phone || '+91 7010285692'}<br />
           Email: ${s.email || 'orders@theneestores.com'} • Web: www.theneestores.com
         </p>
       </div>

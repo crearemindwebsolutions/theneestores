@@ -98,9 +98,9 @@ const ContactPage = ({ onOpenAccount }) => {
   const storeSettings = useStoreSettings()
 
   const fssai = storeSettings?.fssai || brandInfo.fssai || '22425278000320'
-  const phone = storeSettings?.phone || brandInfo.phones?.[0] || '+91 75502 48005'
+  const phone = storeSettings?.phone || brandInfo.phones?.[0] || '+91 70102 85692'
   const cleanPhone = phone.replace(/\s+/g, '')
-  const whatsapp = storeSettings?.whatsapp || storeSettings?.phone || brandInfo.whatsapp || '+917550248005'
+  const whatsapp = storeSettings?.whatsapp || storeSettings?.phone || brandInfo.whatsapp || '+917010285692'
   const cleanWa = whatsapp.replace(/\D/g, '')
   const email = storeSettings?.email || brandInfo.email || 'rootsenterprises2025@gmail.com'
   const address = storeSettings?.address || brandInfo.address || 'Manthiyoor, Kadayam, Tenkasi District, Tamil Nadu'

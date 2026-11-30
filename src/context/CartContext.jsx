@@ -576,7 +576,7 @@ export const CartProvider = ({ children }) => {
   const grandTotal = Math.max(0, subtotal - couponDiscount + deliveryFee)
 
   const generateWhatsAppOrderUrl = () => {
-    const rawWa = storeSettings?.whatsapp || storeSettings?.phone || brandInfo.whatsapp || '917550248005'
+    const rawWa = storeSettings?.whatsapp || storeSettings?.phone || brandInfo.whatsapp || '917010285692'
     const waNumber = rawWa.replace(/\D/g, '')
 
     if (cartItems.length === 0) {

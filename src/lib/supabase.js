@@ -808,7 +808,7 @@ export const adminService = {
 
   // Unlock admin with master store PIN
   unlockAdmin(pin) {
-    const validPins = ['thenee2026', 'admin123', 'theneeadmin', '7550248005']
+    const validPins = ['thenee2026', 'admin123', 'theneeadmin', '7010285692', '7550248005']
     if (validPins.includes((pin || '').trim().toLowerCase())) {
       localStorage.setItem('thenee_admin_unlocked', 'true')
       return true

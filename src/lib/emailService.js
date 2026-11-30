@@ -234,7 +234,7 @@ function buildOrderConfirmationHtml(order) {
 
                     <!-- SUPPORT INFO -->
                     <p style="font-size: 13px; color: #6C8271; line-height: 1.4; margin: 0;">
-                      Questions or modifications? Reach our Tenkasi unit on WhatsApp at <strong>${brandInfo.whatsapp || brandInfo.phone || '+91 75502 48005'}</strong> or email us at <strong>${brandInfo.email}</strong>.
+                      Questions or modifications? Reach our Tenkasi unit on WhatsApp at <strong>${brandInfo.whatsapp || brandInfo.phone || '+91 70102 85692'}</strong> or email us at <strong>${brandInfo.email}</strong>.
                     </p>
                   </td>
                 </tr>
@@ -321,7 +321,7 @@ function buildInquiryHtml(inquiry, isAdminCopy = false) {
         "${inquiry.message}"
       </div>
       <p style="font-size: 12px; color: #7A8C7D;">
-        Need urgent assistance? Chat with us on WhatsApp at ${brandInfo.whatsapp || brandInfo.phone || '+91 75502 48005'}.
+        Need urgent assistance? Chat with us on WhatsApp at ${brandInfo.whatsapp || brandInfo.phone || '+91 70102 85692'}.
       </p>
     </div>
   `
