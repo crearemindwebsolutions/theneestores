@@ -102,21 +102,6 @@ const Footer = () => {
             <li>
               <a href="#about">About THENEE</a>
             </li>
-            <li>
-              <a href="#about">Women Empowerment</a>
-            </li>
-            <li>
-              <a href="#wellness">Health Goals & Routines</a>
-            </li>
-            <li>
-              <a href="#reviews">16,000+ Customer Reviews</a>
-            </li>
-            <li>
-              <a href="#catalog">100% Chemical-Free Promise</a>
-            </li>
-            <li>
-              <a href="#about">Village Direct Sourcing</a>
-            </li>
           </ul>
         </div>
 
