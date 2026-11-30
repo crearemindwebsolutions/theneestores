@@ -299,34 +299,67 @@ const TABS = [
 ]
 
 const ORDER_STATUSES = ['all', 'Processing', 'Confirmed', 'Dispatched', 'Delivered', 'Cancelled']
-const COURIER_PARTNERS = ['India Post Speed Post', 'Shadowfax', 'BlueDart Express', 'DTDC Courier', 'Professional Couriers', 'Delhivery']
+const COURIER_PARTNERS = ['India Post Speed Post', 'BlueDart Express', 'Shadowfax', 'Delhivery', 'DTDC Courier', 'Professional Couriers']
 
 const COURIER_PRESETS = [
   {
-    name: 'Shadowfax',
-    getTrackingUrl: (awb) => (awb ? `https://www.shadowfax.in/track?trackingId=${awb}` : ''),
+    name: 'BlueDart Express',
+    portalUrl: 'https://www.bluedart.com/tracking',
+    getTrackingUrl: (awb) => (awb && String(awb).trim() ? `https://www.bluedart.com/tracking?trackNumber=${encodeURIComponent(String(awb).trim())}` : 'https://www.bluedart.com/tracking'),
   },
   {
     name: 'India Post Speed Post',
-    getTrackingUrl: (awb) => (awb ? `https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx?awb=${awb}` : ''),
+    portalUrl: 'https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx',
+    getTrackingUrl: (awb) => (awb && String(awb).trim() ? `https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx?awb=${encodeURIComponent(String(awb).trim())}` : 'https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx'),
   },
   {
-    name: 'BlueDart Express',
-    getTrackingUrl: (awb) => (awb ? `https://www.bluedart.com/tracking?trackNumber=${awb}` : ''),
+    name: 'Shadowfax',
+    portalUrl: 'https://www.shadowfax.in/track',
+    getTrackingUrl: (awb) => (awb && String(awb).trim() ? `https://www.shadowfax.in/track?trackingId=${encodeURIComponent(String(awb).trim())}` : 'https://www.shadowfax.in/track'),
   },
   {
     name: 'Delhivery',
-    getTrackingUrl: (awb) => (awb ? `https://www.delhivery.com/track/package/${awb}` : ''),
+    portalUrl: 'https://www.delhivery.com/tracking',
+    getTrackingUrl: (awb) => (awb && String(awb).trim() ? `https://www.delhivery.com/track/package/${encodeURIComponent(String(awb).trim())}` : 'https://www.delhivery.com/tracking'),
   },
   {
     name: 'DTDC Courier',
-    getTrackingUrl: (awb) => (awb ? `https://www.dtdc.in/tracking/shipment-tracking.asp?trackingNo=${awb}` : ''),
+    portalUrl: 'https://www.dtdc.in/tracking/shipment-tracking.asp',
+    getTrackingUrl: (awb) => (awb && String(awb).trim() ? `https://www.dtdc.in/tracking/shipment-tracking.asp?trackingNo=${encodeURIComponent(String(awb).trim())}` : 'https://www.dtdc.in/tracking/shipment-tracking.asp'),
   },
   {
     name: 'Professional Couriers',
-    getTrackingUrl: (awb) => (awb ? `https://www.tpcindia.com/track.aspx?awb=${awb}` : ''),
+    portalUrl: 'https://www.tpcindia.com/track.aspx',
+    getTrackingUrl: (awb) => (awb && String(awb).trim() ? `https://www.tpcindia.com/track.aspx?awb=${encodeURIComponent(String(awb).trim())}` : 'https://www.tpcindia.com/track.aspx'),
   },
 ]
+
+const getCourierPreset = (partnerName) => {
+  if (!partnerName || typeof partnerName !== 'string') return null
+  const clean = partnerName.trim().toLowerCase()
+  if (!clean) return null
+  return (
+    COURIER_PRESETS.find((cp) => cp.name.toLowerCase() === clean) ||
+    COURIER_PRESETS.find((cp) => {
+      const p = cp.name.toLowerCase()
+      const firstWord = p.split(' ')[0]
+      return p.includes(clean) || clean.includes(firstWord)
+    }) ||
+    null
+  )
+}
+
+const buildTrackingUrl = (partnerName, awb) => {
+  const preset = getCourierPreset(partnerName)
+  const cleanAwb = awb ? String(awb).trim() : ''
+  if (preset) {
+    return preset.getTrackingUrl(cleanAwb)
+  }
+  if (cleanAwb) {
+    return `https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx?awb=${encodeURIComponent(cleanAwb)}`
+  }
+  return 'https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx'
+}
 
 const formatOrderPlacedOn = (dateStr) => {
   if (!dateStr) return new Date().toLocaleString('en-IN')
@@ -843,16 +876,12 @@ const AdminPortal = ({ onBack }) => {
 
     const initialDeliveryDate = order.delivery_date || order.deliveryDate || (typeof order.shipping_address === 'object' && order.shipping_address?.delivery_date) || ''
 
-    let url = order.tracking_url || ''
-    if (!url && awb) {
-      const matchedPreset = COURIER_PRESETS.find((cp) => cp.name.toLowerCase() === partner.toLowerCase())
-      if (matchedPreset) {
-        url = matchedPreset.getTrackingUrl(awb)
-      } else {
-        url = `https://www.indiapost.gov.in`
-      }
-    } else if (!awb) {
-      url = ''
+    let url = order.tracking_url || (typeof order.shipping_address === 'object' && order.shipping_address?.tracking_url) || ''
+    const matchedPreset = getCourierPreset(partner)
+    if (!url || !url.startsWith('http')) {
+      url = buildTrackingUrl(partner, awb)
+    } else if (matchedPreset && awb && !url.includes(awb)) {
+      url = matchedPreset.getTrackingUrl(awb)
     }
 
     const currentStatus = order.order_status || order.status || 'Processing'
@@ -883,24 +912,37 @@ const AdminPortal = ({ onBack }) => {
 
   const handleSelectPreset = (preset) => {
     setShowCourierPresets(false)
-    const newUrl = preset.getTrackingUrl(manageOrderForm.tracking_number)
+    const currentAwb = (manageOrderForm.tracking_number || '').trim()
+    const autoUrl = preset.getTrackingUrl(currentAwb)
     setManageOrderForm((prev) => ({
       ...prev,
       courier_partner: preset.name,
-      tracking_url: newUrl,
+      tracking_url: autoUrl,
     }))
-    showToast(`Applied courier preset: ${preset.name}`)
+    showToast(`Applied ${preset.name} (tracking link auto-updated)`)
+  }
+
+  const handleCourierPartnerChange = (partnerName) => {
+    const currentAwb = (manageOrderForm.tracking_number || '').trim()
+    const preset = getCourierPreset(partnerName)
+    let autoUrl = manageOrderForm.tracking_url
+    if (preset) {
+      autoUrl = preset.getTrackingUrl(currentAwb)
+    }
+    setManageOrderForm((prev) => ({
+      ...prev,
+      courier_partner: partnerName,
+      tracking_url: autoUrl,
+    }))
   }
 
   const handleTrackingNumberChange = (newAwb) => {
-    const matchedPreset = COURIER_PRESETS.find(
-      (cp) => cp.name.toLowerCase() === (manageOrderForm.courier_partner || '').toLowerCase()
-    )
-    const newUrl = matchedPreset ? matchedPreset.getTrackingUrl(newAwb) : manageOrderForm.tracking_url
+    const cleanAwb = (newAwb || '').trim()
+    const autoUrl = buildTrackingUrl(manageOrderForm.courier_partner, cleanAwb)
     setManageOrderForm((prev) => ({
       ...prev,
       tracking_number: newAwb,
-      tracking_url: newUrl,
+      tracking_url: autoUrl,
     }))
   }
 
@@ -3012,38 +3054,15 @@ const AdminPortal = ({ onBack }) => {
                           <label>Button Label</label>
                           <input
                             type="text"
-                            className="manage-order-input"
-                            value={manageOrderForm.tracking_number}
-                            onChange={(e) => handleTrackingNumberChange(e.target.value)}
-                            placeholder="Enter courier tracking ID (Updated soon)"
+                            value={siteContent.promoTile1?.cta || ''}
+                            onChange={(e) =>
+                              setSiteContent({
+                                ...siteContent,
+                                promoTile1: { ...siteContent.promoTile1, cta: e.target.value },
+                              })
+                            }
                           />
                         </div>
-
-                        <div className="mo-field-group">
-                          <label>Tracking URL</label>
-                          <input
-                            type="url"
-                            className="manage-order-input"
-                            value={manageOrderForm.tracking_url}
-                            onChange={(e) => setManageOrderForm({ ...manageOrderForm, tracking_url: e.target.value })}
-                            placeholder="Tracking URL will be generated when tracking ID is entered"
-                          />
-                        </div>
-
-                        <div className="mo-field-group">
-                          <label>Internal Audit Note</label>
-                          <textarea
-                            className="manage-order-input"
-                            rows="3"
-                            value={manageOrderForm.audit_note}
-                            onChange={(e) => setManageOrderForm({ ...manageOrderForm, audit_note: e.target.value })}
-                            placeholder="Reason for change..."
-                          />
-                        </div>
-
-                        <button type="submit" className="btn-save-order-settings">
-                          Save Order Settings
-                        </button>
                       </div>
 
                       <div className="cms-sub-box">
@@ -4211,8 +4230,8 @@ const AdminPortal = ({ onBack }) => {
                         type="text"
                         className="manage-order-input"
                         value={manageOrderForm.courier_partner}
-                        onChange={(e) => setManageOrderForm({ ...manageOrderForm, courier_partner: e.target.value })}
-                        placeholder="e.g. Shadowfax, India Post"
+                        onChange={(e) => handleCourierPartnerChange(e.target.value)}
+                        placeholder="e.g. BlueDart Express, India Post"
                       />
 
                       {showCourierPresets && (
@@ -4256,13 +4275,28 @@ const AdminPortal = ({ onBack }) => {
                     </div>
 
                     <div className="mo-field-group">
-                      <label>Tracking URL</label>
+                      <div className="mo-field-label-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                        <label style={{ margin: 0 }}>Tracking URL</label>
+                        {manageOrderForm.tracking_url && (
+                          <a
+                            href={manageOrderForm.tracking_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ fontSize: '0.78rem', color: '#1B4332', textDecoration: 'underline', fontWeight: 600 }}
+                          >
+                            Open Link ↗
+                          </a>
+                        )}
+                      </div>
                       <input
                         type="url"
                         className="manage-order-input"
                         value={manageOrderForm.tracking_url}
                         onChange={(e) => setManageOrderForm({ ...manageOrderForm, tracking_url: e.target.value })}
-                        placeholder="https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx"
+                        placeholder={
+                          getCourierPreset(manageOrderForm.courier_partner)?.portalUrl ||
+                          "https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx"
+                        }
                       />
                     </div>
 

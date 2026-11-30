@@ -1018,6 +1018,20 @@ const AccountPage = ({ onBack, onLogout, initialTab = 'hub' }) => {
                               </div>
                             ))}
                           </div>
+                          {(order.tracking_url || order.shipping_address?.tracking_url) && (
+                            <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px dashed #d1e7dd', display: 'flex', justifyContent: 'flex-end' }}>
+                              <a
+                                href={order.tracking_url || order.shipping_address?.tracking_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn-outline-sm"
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none', fontWeight: 600 }}
+                              >
+                                <span>Track on Carrier Website</span>
+                                <span>↗</span>
+                              </a>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
