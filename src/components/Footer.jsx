@@ -9,7 +9,6 @@ const Footer = () => {
   const [subscribed, setSubscribed] = useState(false)
   const storeSettings = useStoreSettings()
 
-  const fssai = storeSettings?.fssai || brandInfo.fssai || '22425278000320'
   const helpline = storeSettings?.phone || brandInfo.phone || '+91 75502 48005'
   const cleanHelpline = helpline.replace(/\s+/g, '')
   const whatsapp = storeSettings?.whatsapp || storeSettings?.phone || brandInfo.whatsapp || '+917550248005'
@@ -54,7 +53,7 @@ const Footer = () => {
 
       {/* Main 4-Column Footer Area */}
       <div className="footer-main-container">
-        {/* Col 1: Brand Info & FSSAI */}
+        {/* Col 1: Brand Info */}
         <div className="footer-column footer-brand-column">
           <a href="#home" className="footer-brand-title-wrap">
             <span className="footer-brand-name">THENEE</span>
@@ -65,17 +64,6 @@ const Footer = () => {
           <p className="footer-brand-motto">
             Delivering unadulterated herbal blends and traditional food podis straight from village roots in Tenkasi, Tamil Nadu.
           </p>
-
-          <div className="footer-fssai-pill">
-            <svg className="fssai-shield-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <polyline points="9 12 11 14 15 10" />
-            </svg>
-            <div className="fssai-pill-text">
-              <span className="fssai-pill-title">GOVT. FSSAI LICENSED</span>
-              <span className="fssai-pill-code">{fssai}</span>
-            </div>
-          </div>
         </div>
 
         {/* Col 2: Herbal Catalog */}
