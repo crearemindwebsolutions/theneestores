@@ -344,11 +344,11 @@ const AdminPortal = ({ onBack }) => {
   const isUserAdmin = Boolean(
     currentUser &&
     (currentUser.role === 'admin' ||
-     adminService.isAdmin(currentUser) ||
-     (currentUser.email && (
-       currentUser.email.toLowerCase().trim() === 'rootsenterprises2025@gmail.com' ||
-       currentUser.email.toLowerCase().trim() === 'gowthamandharshan4@gmail.com'
-     )))
+      adminService.isAdmin(currentUser) ||
+      (currentUser.email && (
+        currentUser.email.toLowerCase().trim() === 'rootsenterprises2025@gmail.com' ||
+        currentUser.email.toLowerCase().trim() === 'gowthamandharshan4@gmail.com'
+      )))
   )
 
   // Active Tab
@@ -621,7 +621,7 @@ const AdminPortal = ({ onBack }) => {
         if (res && Array.isArray(res.data)) {
           setOrders(res.data)
         }
-      }).catch(() => {})
+      }).catch(() => { })
     }
 
     window.addEventListener('thenee_orders_updated', handleOrdersUpdated)
@@ -650,7 +650,7 @@ const AdminPortal = ({ onBack }) => {
       window.removeEventListener('thenee_orders_updated', handleOrdersUpdated)
       window.removeEventListener('storage', handleOrdersUpdated)
       if (channel && supabase) {
-        try { supabase.removeChannel(channel) } catch {}
+        try { supabase.removeChannel(channel) } catch { }
       }
     }
   }, [isUserAdmin])
