@@ -125,7 +125,7 @@ export const getUniqueInvoiceNumber = (order = {}, fallbackIndex = 0) => {
   // Cache back onto order object in memory for session consistency
   try {
     order.invoice_number = generated
-  } catch {}
+  } catch { }
 
   return generated
 }
@@ -655,11 +655,10 @@ export const openSingleOrderDetailSheet = (order) => {
         </tr>
       </thead>
       <tbody>
-        ${
-          items.length > 0
-            ? items
-                .map(
-                  (it, i) => `
+        ${items.length > 0
+      ? items
+        .map(
+          (it, i) => `
           <tr>
             <td>${i + 1}</td>
             <td>
@@ -671,9 +670,9 @@ export const openSingleOrderDetailSheet = (order) => {
             <td style="text-align: right;">${formatInr((it.price || 0) * (it.quantity || 1))}</td>
           </tr>
         `
-                )
-                .join('')
-            : `
+        )
+        .join('')
+      : `
           <tr>
             <td>1</td>
             <td><strong>Thenee Botanical Herbal Formulation</strong></td>
@@ -683,7 +682,7 @@ export const openSingleOrderDetailSheet = (order) => {
             <td style="text-align: right;">${formatInr(subtotal)}</td>
           </tr>
         `
-        }
+    }
       </tbody>
     </table>
 
@@ -693,16 +692,15 @@ export const openSingleOrderDetailSheet = (order) => {
           <span>Items Subtotal:</span>
           <span>${formatInr(subtotal)}</span>
         </div>
-        ${
-          discount > 0
-            ? `
+        ${discount > 0
+      ? `
         <div class="totals-row" style="color: #27AE60;">
           <span>Promotional Discount:</span>
           <span>-${formatInr(discount)}</span>
         </div>
         `
-            : ''
-        }
+      : ''
+    }
         <div class="totals-row">
           <span>Logistics Dispatch Fee:</span>
           <span>${deliveryFee === 0 ? 'FREE DELIVERY' : formatInr(deliveryFee)}</span>
@@ -824,17 +822,16 @@ export const openOrdersStatusReport = (statusKey, ordersList = [], statusLabel =
         </tr>
       </thead>
       <tbody>
-        ${
-          filtered.length > 0
-            ? filtered
-                .map((o, idx) => {
-                  const itms = Array.isArray(o.items) ? o.items : []
-                  const itmSummary = itms.map((it) => `${it.name || 'Item'} (x${it.quantity || 1})`).join(', ') || 'Herbal Pack'
-                  const fee = Number(o.delivery_fee ?? o.shipping_fee ?? o.shippingCharge ?? (Number(o.total_amount) > 499 ? 0 : 50))
-                  const isFree = fee === 0
-                  const st = (o.order_status || o.status || 'Confirmed').toLowerCase()
+        ${filtered.length > 0
+      ? filtered
+        .map((o, idx) => {
+          const itms = Array.isArray(o.items) ? o.items : []
+          const itmSummary = itms.map((it) => `${it.name || 'Item'} (x${it.quantity || 1})`).join(', ') || 'Herbal Pack'
+          const fee = Number(o.delivery_fee ?? o.shipping_fee ?? o.shippingCharge ?? (Number(o.total_amount) > 499 ? 0 : 50))
+          const isFree = fee === 0
+          const st = (o.order_status || o.status || 'Confirmed').toLowerCase()
 
-                  return `
+          return `
           <tr>
             <td>${idx + 1}</td>
             <td><strong style="font-family: monospace;">${o.order_number || o.id}</strong></td>
@@ -855,16 +852,16 @@ export const openOrdersStatusReport = (statusKey, ordersList = [], statusLabel =
             <td style="text-align: right; font-weight: 700;">${formatInr(o.total_amount || 0)}</td>
           </tr>
         `
-                })
-                .join('')
-            : `
+        })
+        .join('')
+      : `
           <tr>
             <td colspan="10" style="text-align: center; padding: 28px; color: #728277;">
               No orders found matching the filter "${statusLabel}".
             </td>
           </tr>
         `
-        }
+    }
       </tbody>
     </table>
 
@@ -964,11 +961,10 @@ export const openBulkInvoicesSheet = (matchedOrders = [], fromDate = '', toDate 
           </tr>
         </thead>
         <tbody>
-          ${
-            items.length > 0
-              ? items
-                  .map(
-                    (it, i) => `
+          ${items.length > 0
+          ? items
+            .map(
+              (it, i) => `
             <tr>
               <td>${i + 1}</td>
               <td><strong>${it.name || 'Botanical Herbal Formulation'}</strong></td>
@@ -978,9 +974,9 @@ export const openBulkInvoicesSheet = (matchedOrders = [], fromDate = '', toDate 
               <td style="text-align: right;">${formatInr((it.price || 0) * (it.quantity || 1))}</td>
             </tr>
           `
-                  )
-                  .join('')
-              : `
+            )
+            .join('')
+          : `
             <tr>
               <td>1</td>
               <td><strong>Thenee Botanical Herbal Formulation</strong></td>
@@ -990,7 +986,7 @@ export const openBulkInvoicesSheet = (matchedOrders = [], fromDate = '', toDate 
               <td style="text-align: right;">${formatInr(subtotal)}</td>
             </tr>
           `
-          }
+        }
         </tbody>
       </table>
 
@@ -1000,16 +996,15 @@ export const openBulkInvoicesSheet = (matchedOrders = [], fromDate = '', toDate 
             <span>Subtotal:</span>
             <span>${formatInr(subtotal)}</span>
           </div>
-          ${
-            discount > 0
-              ? `
+          ${discount > 0
+          ? `
           <div class="totals-row" style="color: #27AE60;">
             <span>Coupon Discount:</span>
             <span>-${formatInr(discount)}</span>
           </div>
           `
-              : ''
-          }
+          : ''
+        }
           <div class="totals-row">
             <span>Logistics Dispatch:</span>
             <span>${deliveryFee === 0 ? 'FREE' : formatInr(deliveryFee)}</span>
@@ -1361,10 +1356,10 @@ export const openOfficialTaxInvoice = (order) => {
       </thead>
       <tbody>
         ${items.length > 0 ? items.map((it, idx) => {
-          const qty = it.quantity || it.qty || 1
-          const price = Number(it.price || 0)
-          const amount = price * qty
-          return `
+    const qty = it.quantity || it.qty || 1
+    const price = Number(it.price || 0)
+    const amount = price * qty
+    return `
           <tr>
             <td>${idx + 1}</td>
             <td>
@@ -1375,7 +1370,7 @@ export const openOfficialTaxInvoice = (order) => {
             <td class="num-col">₹${price}</td>
             <td class="num-col"><strong>₹${amount}</strong></td>
           </tr>`
-        }).join('') : `
+  }).join('') : `
           <tr>
             <td>1</td>
             <td><strong>Herbal Wellness Pack</strong></td>

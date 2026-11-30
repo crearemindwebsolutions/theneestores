@@ -158,7 +158,7 @@ export const cmsService = {
       window.dispatchEvent(new CustomEvent('thenee_cms_updated', { detail: { timestamp: Date.now() } }))
       try {
         window.dispatchEvent(new Event('storage'))
-      } catch (e) {}
+      } catch (e) { }
     }
   },
 

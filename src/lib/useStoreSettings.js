@@ -26,3 +26,4 @@ export function useStoreSettings() {
 }
 
 export default useStoreSettings
+

@@ -198,16 +198,15 @@ function buildOrderConfirmationHtml(order) {
                         <td style="padding: 4px 0; font-size: 13px; color: #556658;">Subtotal:</td>
                         <td align="right" style="padding: 4px 0; font-size: 13px; color: #1E2822; font-weight: 600;">Rs. ${order.subtotal || order.total}</td>
                       </tr>
-                      ${
-                        order.discount > 0
-                          ? `
+                      ${order.discount > 0
+      ? `
                       <tr>
                         <td style="padding: 4px 0; font-size: 13px; color: #2E7D32;">Coupon Discount:</td>
                         <td align="right" style="padding: 4px 0; font-size: 13px; color: #2E7D32; font-weight: 600;">- Rs. ${order.discount}</td>
                       </tr>
                       `
-                          : ''
-                      }
+      : ''
+    }
                       <tr>
                         <td style="padding: 4px 0; font-size: 13px; color: #556658;">Delivery Fee (India Post):</td>
                         <td align="right" style="padding: 4px 0; font-size: 13px; color: #1E2822; font-weight: 600;">${order.deliveryFee === 0 ? 'FREE' : 'Rs. ' + (order.deliveryFee || 40)}</td>
