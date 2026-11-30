@@ -301,8 +301,8 @@ export const registerDeletedOrder = (orderIdentifier) => {
             settings: settings,
             updated_at: new Date().toISOString(),
           })
-          .then(() => {})
-          .catch(() => {})
+          .then(() => { })
+          .catch(() => { })
       }
     } catch { }
 
