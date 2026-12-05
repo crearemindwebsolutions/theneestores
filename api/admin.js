@@ -45,7 +45,10 @@ export default async function adminHandler(req, res) {
       const { data, error } = await client
         .from('orders')
         .select('*')
+        .not('order_number', 'like', 'SYSTEM_%')
+        .neq('order_status', 'System_Sync')
         .order('created_at', { ascending: false })
+        .limit(500)
 
       if (error) {
         return res.status(200).json({

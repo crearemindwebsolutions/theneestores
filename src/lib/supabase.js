@@ -850,13 +850,16 @@ export const adminService = {
         const { data, error } = await supabase
           .from('orders')
           .select('*')
+          .not('order_number', 'like', 'SYSTEM_%')
+          .neq('order_status', 'System_Sync')
           .order('created_at', { ascending: false })
+          .limit(500)
         if (!error && Array.isArray(data)) {
           dbOrders = data.filter((o) => !isDemoOrder(o) && !isOrderDeleted(o, deletedOrders))
         } else if (error) {
           // Fallback to clean anon REST request if browser user JWT is expired or RLS-restricted
           const restRes = await fetch(
-            `${supabaseUrl}/rest/v1/orders?select=*&order=created_at.desc`,
+            `${supabaseUrl}/rest/v1/orders?select=*&order_number=not.like.SYSTEM_*&order_status=neq.System_Sync&order=created_at.desc&limit=500`,
             {
               headers: {
                 apikey: supabaseAnonKey,
