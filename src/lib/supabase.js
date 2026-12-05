@@ -821,12 +821,31 @@ export const adminService = {
     localStorage.removeItem('thenee_admin_unlocked')
   },
 
-  // Fetch all orders across store (combines Supabase database and local ledger)
+  // Fetch all orders across store (combines central API/Supabase database and local ledger)
   async getAllOrders() {
     purgeLegacyDemoOrders()
     let dbOrders = []
+    let fetchedFromApi = false
     const deletedOrders = getDeletedOrders()
-    if (isSupabaseConfigured && supabase) {
+
+    // 1. Try backend admin endpoint first (bypasses browser JWT/RLS issues so all admins see common orders)
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch('/api/admin?action=get-orders')
+        if (res.ok) {
+          const json = await res.json()
+          if (json.success && Array.isArray(json.orders)) {
+            dbOrders = json.orders.filter((o) => !isDemoOrder(o) && !isOrderDeleted(o, deletedOrders))
+            fetchedFromApi = true
+          }
+        }
+      } catch {
+        // Fallback to direct Supabase query below
+      }
+    }
+
+    // 2. Direct Supabase query fallback (e.g., local Vite dev server)
+    if (!fetchedFromApi && isSupabaseConfigured && supabase) {
       try {
         const { data, error } = await supabase
           .from('orders')
@@ -834,6 +853,23 @@ export const adminService = {
           .order('created_at', { ascending: false })
         if (!error && Array.isArray(data)) {
           dbOrders = data.filter((o) => !isDemoOrder(o) && !isOrderDeleted(o, deletedOrders))
+        } else if (error) {
+          // Fallback to clean anon REST request if browser user JWT is expired or RLS-restricted
+          const restRes = await fetch(
+            `${supabaseUrl}/rest/v1/orders?select=*&order=created_at.desc`,
+            {
+              headers: {
+                apikey: supabaseAnonKey,
+                Authorization: `Bearer ${supabaseAnonKey}`,
+              },
+            }
+          )
+          if (restRes.ok) {
+            const restData = await restRes.json()
+            if (Array.isArray(restData)) {
+              dbOrders = restData.filter((o) => !isDemoOrder(o) && !isOrderDeleted(o, deletedOrders))
+            }
+          }
         }
       } catch (err) {
         console.warn('Supabase fetch all orders error:', err)
@@ -914,8 +950,6 @@ export const adminService = {
           user_id_number: getNumericUserId(dbo || existing),
           order_status: currentDboStatus,
           status: currentDboStatus,
-          order_status: currentDboStatus,
-          status: currentDboStatus,
           tracking_awb: realAwb,
           tracking_number: realAwb,
           delivery_date: dbo.delivery_date || sAddr.delivery_date || existing.delivery_date || '',
@@ -957,15 +991,32 @@ export const adminService = {
       if (shipping.phone) patch.customer_phone = shipping.phone
     }
 
-    // 1. Update in Supabase
-    if (isSupabaseConfigured && supabase) {
+    // 1. Update via backend admin endpoint (and fallback to direct Supabase)
+    let updatedViaApi = false
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch('/api/admin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'update-order', orderIdentifier, patch }),
+        })
+        if (res.ok) {
+          const json = await res.json()
+          if (json.success) updatedViaApi = true
+        }
+      } catch { }
+    }
+
+    if (!updatedViaApi && isSupabaseConfigured && supabase) {
       try {
         const isUUID = isValidUUID(orderIdentifier)
         const query = supabase.from('orders').update(patch)
         if (isUUID) {
           await query.eq('id', orderIdentifier)
         } else {
-          await query.eq('order_number', orderIdentifier)
+          const cleanNum = String(orderIdentifier).trim()
+          const altNum = cleanNum.startsWith('#') ? cleanNum.slice(1) : `#${cleanNum}`
+          await query.in('order_number', [cleanNum, altNum])
         }
       } catch (err) {
         console.warn('Supabase update order warning:', err)
@@ -1029,8 +1080,23 @@ export const adminService = {
   async deleteOrder(orderIdentifier) {
     if (!orderIdentifier) return { success: false, error: 'No order identifier provided' }
 
-    // 1. Delete from Supabase database
-    if (isSupabaseConfigured && supabase) {
+    // 1. Delete via backend admin endpoint (and fallback to direct Supabase database)
+    let deletedViaApi = false
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch('/api/admin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete-order', orderIdentifier }),
+        })
+        if (res.ok) {
+          const json = await res.json()
+          if (json.success) deletedViaApi = true
+        }
+      } catch { }
+    }
+
+    if (!deletedViaApi && isSupabaseConfigured && supabase) {
       try {
         if (isValidUUID(orderIdentifier)) {
           const { error } = await supabase.from('orders').delete().eq('id', orderIdentifier)
@@ -1065,7 +1131,21 @@ export const adminService = {
   // Fetch all customer inquiries (Real live customer submissions only - zero demo data)
   async getAllInquiries() {
     let dbInquiries = []
-    if (isSupabaseConfigured && supabase) {
+    let fetchedFromApi = false
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch('/api/admin?action=get-inquiries')
+        if (res.ok) {
+          const json = await res.json()
+          if (json.success && Array.isArray(json.inquiries)) {
+            dbInquiries = json.inquiries
+            fetchedFromApi = true
+          }
+        }
+      } catch { }
+    }
+
+    if (!fetchedFromApi && isSupabaseConfigured && supabase) {
       try {
         const { data, error } = await supabase
           .from('inquiries')
@@ -1073,6 +1153,20 @@ export const adminService = {
           .order('created_at', { ascending: false })
         if (!error && Array.isArray(data)) {
           dbInquiries = data
+        } else if (error) {
+          const restRes = await fetch(
+            `${supabaseUrl}/rest/v1/inquiries?select=*&order=created_at.desc`,
+            {
+              headers: {
+                apikey: supabaseAnonKey,
+                Authorization: `Bearer ${supabaseAnonKey}`,
+              },
+            }
+          )
+          if (restRes.ok) {
+            const restData = await restRes.json()
+            if (Array.isArray(restData)) dbInquiries = restData
+          }
         }
       } catch (e) { }
     }
@@ -1100,7 +1194,22 @@ export const adminService = {
 
   // Update inquiry status
   async updateInquiryStatus(inquiryId, newStatus) {
-    if (isSupabaseConfigured && supabase) {
+    let updatedViaApi = false
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch('/api/admin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'update-inquiry', inquiryId, status: newStatus }),
+        })
+        if (res.ok) {
+          const json = await res.json()
+          if (json.success) updatedViaApi = true
+        }
+      } catch { }
+    }
+
+    if (!updatedViaApi && isSupabaseConfigured && supabase) {
       try {
         await supabase
           .from('inquiries')

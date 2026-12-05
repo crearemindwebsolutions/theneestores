@@ -29,6 +29,150 @@ export default async function adminHandler(req, res) {
   const query = req.url ? new URL(req.url, 'http://localhost').searchParams : new URLSearchParams()
   const action = req.body?.action || query.get('action') || 'get-users'
 
+  const getAdminClient = () => {
+    const activeKey = serviceKey || anonKey
+    return createClient(supabaseUrl, activeKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    })
+  }
+
+  // --------------------------------------------------------------------------
+  // ACTION: get-orders (Fetch all store orders for all admins)
+  // --------------------------------------------------------------------------
+  if (action === 'get-orders') {
+    try {
+      const client = getAdminClient()
+      const { data, error } = await client
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      if (error) {
+        return res.status(200).json({
+          success: false,
+          error: error.message,
+          orders: [],
+        })
+      }
+
+      return res.status(200).json({
+        success: true,
+        source: serviceKey ? 'supabase-admin' : 'supabase-anon',
+        orders: data || [],
+      })
+    } catch (err) {
+      console.error('API admin get-orders error:', err)
+      return res.status(500).json({ success: false, error: err.message, orders: [] })
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // ACTION: update-order (Update any order status/tracking/address as admin)
+  // --------------------------------------------------------------------------
+  if (action === 'update-order') {
+    const { orderIdentifier, patch } = req.body || {}
+    if (!orderIdentifier || !patch || typeof patch !== 'object') {
+      return res.status(400).json({ success: false, error: 'Missing orderIdentifier or patch' })
+    }
+
+    try {
+      const client = getAdminClient()
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        String(orderIdentifier).trim()
+      )
+
+      let result
+      if (isUUID) {
+        result = await client.from('orders').update(patch).eq('id', orderIdentifier)
+      } else {
+        const cleanNum = String(orderIdentifier).trim()
+        const altNum = cleanNum.startsWith('#') ? cleanNum.slice(1) : `#${cleanNum}`
+        result = await client.from('orders').update(patch).in('order_number', [cleanNum, altNum])
+      }
+
+      if (result.error) {
+        return res.status(400).json({ success: false, error: result.error.message })
+      }
+      return res.status(200).json({ success: true })
+    } catch (err) {
+      return res.status(500).json({ success: false, error: err.message })
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // ACTION: delete-order (Delete any order as admin)
+  // --------------------------------------------------------------------------
+  if (action === 'delete-order') {
+    const { orderIdentifier } = req.body || {}
+    if (!orderIdentifier) {
+      return res.status(400).json({ success: false, error: 'Missing orderIdentifier' })
+    }
+
+    try {
+      const client = getAdminClient()
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        String(orderIdentifier).trim()
+      )
+
+      let result
+      if (isUUID) {
+        result = await client.from('orders').delete().eq('id', orderIdentifier)
+      } else {
+        const cleanNum = String(orderIdentifier).trim()
+        const altNum = cleanNum.startsWith('#') ? cleanNum.slice(1) : `#${cleanNum}`
+        result = await client.from('orders').delete().in('order_number', [cleanNum, altNum])
+      }
+
+      if (result.error) {
+        return res.status(400).json({ success: false, error: result.error.message })
+      }
+      return res.status(200).json({ success: true })
+    } catch (err) {
+      return res.status(500).json({ success: false, error: err.message })
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // ACTION: get-inquiries (Fetch all customer inquiries for all admins)
+  // --------------------------------------------------------------------------
+  if (action === 'get-inquiries') {
+    try {
+      const client = getAdminClient()
+      const { data, error } = await client
+        .from('inquiries')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      if (error) {
+        return res.status(200).json({ success: false, error: error.message, inquiries: [] })
+      }
+      return res.status(200).json({ success: true, inquiries: data || [] })
+    } catch (err) {
+      return res.status(500).json({ success: false, error: err.message, inquiries: [] })
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // ACTION: update-inquiry (Update inquiry status as admin)
+  // --------------------------------------------------------------------------
+  if (action === 'update-inquiry') {
+    const { inquiryId, status } = req.body || {}
+    if (!inquiryId || !status) {
+      return res.status(400).json({ success: false, error: 'Missing inquiryId or status' })
+    }
+
+    try {
+      const client = getAdminClient()
+      const { error } = await client.from('inquiries').update({ status }).eq('id', inquiryId)
+      if (error) {
+        return res.status(400).json({ success: false, error: error.message })
+      }
+      return res.status(200).json({ success: true })
+    } catch (err) {
+      return res.status(500).json({ success: false, error: err.message })
+    }
+  }
+
   // --------------------------------------------------------------------------
   // ACTION: get-users (Fetch all registered users directly from Supabase Auth & DB)
   // --------------------------------------------------------------------------
